@@ -291,7 +291,7 @@ let solution = null;
 let authorized = false;
 
 function adminPanel(id, message = '') {
-  for (const panel of ['challenge','adminTools','countPanel','paperPanel','clearPanel']) {
+  for (const panel of ['challenge','adminTools','starPanel','countPanel','paperPanel','clearPanel']) {
     byId(panel).hidden = panel !== id;
   }
   byId('cancelClear').hidden = id === 'challenge' || id === 'adminTools';
@@ -324,7 +324,7 @@ byId('challenge').onsubmit = event => {
   authorized = true;
   solution = null;
   adminPanel('adminTools');
-  byId('editCounts').focus();
+  byId('editStars').focus();
 };
 byId('closeAdmin').onclick = () => admin.close();
 admin.onclose = () => {
@@ -352,6 +352,22 @@ function saved(message) {
   saveRewards();
   adminPanel('adminTools', temporary ? '端末に保存できないため、この画面を閉じるまで反映します。' : message);
 }
+const starBalance = byId('starBalance');
+byId('editStars').onclick = () => {
+  loadRewards();
+  starBalance.value = available(rewards);
+  adminPanel('starPanel');
+};
+byId('starPanel').onsubmit = event => {
+  event.preventDefault();
+  if (!canEdit()) return;
+  loadRewards();
+  if (!setStarBalance(rewards, starBalance.valueAsNumber)) {
+    notice.textContent = '0から999999までの整数を入力してください。';
+    return;
+  }
+  saved('ガチャに使える星を ' + available(rewards) + ' 個に変更しました。');
+};
 byId('countPanel').onsubmit = event => {
   event.preventDefault();
   if (!canEdit()) return;

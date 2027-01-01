@@ -169,9 +169,10 @@ i{width:clamp(14px,4vw,21px);aspect-ratio:1;border-radius:50%;background:#53b6cc
 #admin h2{margin:0 0 15px;color:#20605c}
 #admin button,#admin select,#admin input:not([type=checkbox]),#paper{font:inherit;border-radius:13px;padding:12px;width:100%;margin:10px 0 5px}
 #admin input:not([type=checkbox]),#admin select,#paper{border:2px solid #90cdc3;color:#164b4b;background:white;text-align:center}
-#admin #solution,#admin #quantity,#problem{font-size:22px}
+#admin #solution,#admin #quantity,#admin #starBalance,#problem{font-size:22px}
 #admin .primary,#closeAdmin{background:#087967;color:white;--shadow:#095849}
-#editCounts{background:#fff1b5;color:#784217}
+#editCounts{background:#ffebef;color:#8c3e50}
+#editStars{background:#fff1b5;color:#784217}
 #editPapers{background:#d7f3fb;color:#235879}
 #admin small,#placedCount{font-size:14px;line-height:1.6;display:block}
 #notice{color:#88400e}

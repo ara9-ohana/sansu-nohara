@@ -66,6 +66,13 @@ function available(state) {
   return state.stars - spentStars(state);
 }
 
+function setStarBalance(state, balance) {
+  const total = spentStars(state) + balance;
+  if (!Number.isSafeInteger(balance) || balance < 0 || balance > 999999 || !Number.isSafeInteger(total)) return false;
+  state.stars = total;
+  return true;
+}
+
 function setStickerCount(state, icon, count) {
   const used = (state.placed || []).filter(item => item.icon === icon).length;
   if (!Number.isSafeInteger(count) || count < used || count > 999999) return false;
@@ -138,4 +145,4 @@ function drawSticker(state, random = Math.random) {
   return {tier, icon, name, count};
 }
 
-if (typeof module !== 'undefined') module.exports = { pool, round, hint, formatTime, topTen, tiers, migrateStars, available, drawSticker, setStickerCount, papers, ownedPapers, setPapers, awardPaper };
+if (typeof module !== 'undefined') module.exports = { pool, round, hint, formatTime, topTen, tiers, migrateStars, available, drawSticker, setStarBalance, setStickerCount, papers, ownedPapers, setPapers, awardPaper };

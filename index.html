@@ -106,10 +106,17 @@
   <button class="primary">管理者モードを開く</button>
  </form>
  <div id="adminTools" hidden>
+  <button id="editStars">星の個数を修正</button>
   <button id="editCounts">シールの枚数を修正</button>
   <button id="editPapers">台紙の取得状況を修正</button>
   <button id="clearMenu">タイムアタックの記録を消す…</button>
  </div>
+ <form id="starPanel" hidden>
+  <label for="starBalance">ガチャに使える星の個数</label>
+  <input id="starBalance" type="number" inputmode="numeric" min="0" max="999999" required>
+  <small>変更後の個数を入力してください。<br>累計の星も同じ分だけ増減します。<br>使用済みの星やシールは変わりません。</small>
+  <button class="primary">星の個数を保存</button>
+ </form>
  <form id="countPanel" hidden>
   <label for="animal">シールの種類</label>
   <select id="animal"></select>

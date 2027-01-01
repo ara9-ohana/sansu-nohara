@@ -85,3 +85,24 @@ assert.deepEqual(old.backgrounds,{2:7});
 assert.equal(old.placed.length,1);
 assert.equal(awardPaper(old),3);
 console.log('管理者の枚数変更と星の残高、台紙の初期状態・全27回の獲得・取得状況の修正を確認');
+
+const { setStarBalance } = require('./math');
+const balanceTest = {stars:12, counts:{'🐰':2}, unlocked:[3]};
+for (const value of [-1,0.1,NaN,Infinity,1000000]) {
+  assert.equal(setStarBalance(balanceTest,value),false);
+  assert.equal(available(balanceTest),2);
+}
+assert.ok(setStarBalance(balanceTest,0));
+assert.equal(balanceTest.stars,10);
+assert.equal(drawSticker(balanceTest),null);
+assert.ok(setStarBalance(balanceTest,9));
+assert.equal(available(balanceTest),9);
+assert.equal(balanceTest.counts['🐰'],2);
+assert.deepEqual(balanceTest.unlocked,[3]);
+assert.ok(drawSticker(balanceTest,()=>0));
+assert.equal(available(balanceTest),4);
+assert.ok(setStarBalance(balanceTest,5));
+assert.equal(balanceTest.spent,15);
+assert.equal(balanceTest.stars,20);
+assert.equal(available(JSON.parse(JSON.stringify(balanceTest))),5);
+console.log('星の残高変更、入力制限、旧版からの引き継ぎ、ガチャ消費と保存を確認');
