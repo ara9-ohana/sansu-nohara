@@ -21,7 +21,7 @@ function loadRewards() {
     const state = JSON.parse(data);
     if (!Number.isSafeInteger(state.stars) || !state.counts ||
         !Object.values(state.counts).every(n => Number.isSafeInteger(n) && n >= 0) ||
-        available(state) < 0) throw Error('Invalid rewards');
+        !Number.isSafeInteger(spentStars(state)) || spentStars(state) < 0 || available(state) < 0) throw Error('Invalid rewards');
     rewards = state;
   } catch {
     rewards ??= migrateStars(0);
@@ -114,9 +114,42 @@ sheet.onclick = event => {
   selected = '';
   saveRewards();
 };
+const paper = byId('paper');
+function renderPaper() {
+  const owned = ownedPapers(rewards);
+  const id = rewards.backgrounds?.[page] ?? 0;
+  paper.replaceChildren();
+  for (const i of owned) paper.add(new Option(papers[i][1] + ' ' + papers[i][0], i));
+  paper.value = id;
+  byId('paperLabel').textContent = 'だいし ' + owned.length + ' / ' + papers.length;
+  const [,icon,accent,pattern,sky,base,ink] = papers[id];
+  sheet.dataset.pattern = pattern;
+  sheet.style.setProperty('--sky', '#' + sky);
+  sheet.style.setProperty('--base', '#' + base);
+  sheet.style.setProperty('--ink', '#' + ink);
+  const art = document.createElement('div');
+  art.className = 'art';
+  art.setAttribute('aria-hidden','true');
+  for (const mark of [icon,accent,icon,accent]) {
+    const detail = document.createElement('span');
+    detail.textContent = mark;
+    art.append(detail);
+  }
+  sheet.append(art);
+}
+paper.onchange = () => {
+  const id = Number(paper.value);
+  loadRewards();
+  if (!ownedPapers(rewards).includes(id)) return renderSheet();
+  rewards.backgrounds ??= {};
+  rewards.backgrounds[page] = id;
+  saveRewards();
+};
+
 function renderSheet() {
   sheet.replaceChildren();
-  let last = 0;
+  renderPaper();
+  let last = Math.max(0, ...Object.keys(rewards.backgrounds || {}).map(Number));
   for (const item of rewards.placed || []) {
     last = Math.max(last,item.page);
     if (item.page === page) addSticker(item);
@@ -240,9 +273,6 @@ function refreshRankings() {
   renderTimes(byId('history'), records[kind] ?? readRecords(kind));
 }
 function showRankings() {
-  byId('clearPanel').hidden = true;
-  byId('rankingBody').hidden = false;
-  byId('notice').textContent = '';
   refreshRankings();
 }
 byId('settings').onclick = () => options.showModal();
@@ -253,16 +283,118 @@ byId('viewRankings').onclick = () => {
   rankings.showModal();
 };
 category.onchange = showRankings;
+const admin = byId('admin');
+const animal = byId('animal');
+const quantity = byId('quantity');
+const notice = byId('notice');
+let solution = null;
+let authorized = false;
+
+function adminPanel(id, message = '') {
+  for (const panel of ['challenge','adminTools','countPanel','paperPanel','clearPanel']) {
+    byId(panel).hidden = panel !== id;
+  }
+  byId('cancelClear').hidden = id === 'challenge' || id === 'adminTools';
+  notice.textContent = message;
+  admin.scrollTop = 0;
+}
+function canEdit() {
+  return admin.open && authorized;
+}
+byId('openAdmin').onclick = () => {
+  authorized = false;
+  const a = 13 + Math.floor(Math.random() * 17);
+  const b = 6 + Math.floor(Math.random() * 4);
+  const c = 12 + Math.floor(Math.random() * 36);
+  solution = a * b - c;
+  byId('problem').textContent = a + ' × ' + b + ' − ' + c + ' ＝';
+  byId('solution').value = '';
+  adminPanel('challenge');
+  admin.showModal();
+};
+byId('challenge').onsubmit = event => {
+  event.preventDefault();
+  const field = byId('solution');
+  const answer = field.value.normalize('NFKC').trim();
+  if (!/^\d+$/.test(answer) || Number(answer) !== solution) {
+    notice.textContent = '答えが違います。もう一度お試しください。';
+    field.select();
+    return;
+  }
+  authorized = true;
+  solution = null;
+  adminPanel('adminTools');
+  byId('editCounts').focus();
+};
+byId('closeAdmin').onclick = () => admin.close();
+admin.onclose = () => {
+  authorized = false;
+  solution = null;
+  byId('solution').value = '';
+  adminPanel('challenge');
+};
+byId('cancelClear').onclick = () => adminPanel('adminTools');
+
+for (const [icon,name] of names) animal.add(new Option(icon + ' ' + name, icon));
+animal.onchange = () => {
+  const count = rewards.counts[animal.value] || 0;
+  const used = count - remaining(animal.value);
+  quantity.min = used;
+  quantity.value = count;
+  byId('placedCount').textContent = '貼った枚数は ' + used + ' 枚です。これより少なくするには先にシールをはがしてください。';
+};
+byId('editCounts').onclick = () => {
+  loadRewards();
+  animal.onchange();
+  adminPanel('countPanel');
+};
+function saved(message) {
+  saveRewards();
+  adminPanel('adminTools', temporary ? '端末に保存できないため、この画面を閉じるまで反映します。' : message);
+}
+byId('countPanel').onsubmit = event => {
+  event.preventDefault();
+  if (!canEdit()) return;
+  loadRewards();
+  if (!setStickerCount(rewards, animal.value, quantity.valueAsNumber)) {
+    animal.onchange();
+    notice.textContent = '貼った枚数を確認してください。';
+    return;
+  }
+  saved(names.get(animal.value) + 'を ' + quantity.value + ' 枚に変更しました。');
+};
+byId('editPapers').onclick = () => {
+  loadRewards();
+  const owned = ownedPapers(rewards);
+  const list = byId('paperList');
+  list.replaceChildren();
+  papers.forEach(([name,icon], id) => {
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = id;
+    box.checked = owned.includes(id);
+    box.disabled = id < 3;
+    label.append(box, icon + ' ' + name);
+    list.append(label);
+  });
+  adminPanel('paperPanel');
+};
+byId('paperPanel').onsubmit = event => {
+  event.preventDefault();
+  if (!canEdit()) return;
+  loadRewards();
+  setPapers(rewards, Array.from(document.querySelectorAll('#paperList :checked'), box => Number(box.value)));
+  saved('台紙の取得状況を保存しました（' + ownedPapers(rewards).length + ' / 30）。');
+};
 byId('clearMenu').onclick = () => {
-  byId('rankingBody').hidden = true;
-  byId('clearPanel').hidden = false;
-  byId('notice').textContent = '';
-  scope.value = category.value;
+  adminPanel('clearPanel');
+  scope.value = mode;
   scope.focus();
 };
-byId('cancelClear').onclick = showRankings;
 byId('closeRanking').onclick = () => rankings.close();
 byId('confirmClear').onclick = () => {
+  if (!canEdit() || byId('clearPanel').hidden) return;
   const kinds = scope.value === 'all' ? Array.from(modes, b => b.dataset.mode) : [scope.value];
   let failed = false;
   for (const kind of kinds) {
@@ -274,10 +406,10 @@ byId('confirmClear').onclick = () => {
     }
   }
   if (kinds.includes(mode) && !byId('game').hidden && !byId('race').hidden) showRace();
-  showRankings();
-  byId('notice').textContent = failed ? '端末の記録を消せませんでした。'
+  adminPanel('adminTools');
+  notice.textContent = failed ? '端末の記録を消せませんでした。'
     : scope.selectedOptions[0].textContent + 'の記録を消しました。';
-  category.focus();
+  byId('clearMenu').focus();
 };
 
 function readRecords(kind = mode) {
@@ -302,8 +434,18 @@ function showRace(ticks) {
   byId('boardTitle').textContent = '🏆 ' + label + ' ・ 歴代 TOP 10';
   let times = records[mode] ?? readRecords();
   let rank = -1;
-  let info = 'せいかいしたら「つぎの もんだい」を おしてね';
+  const prize = byId('paperPrize');
+  prize.textContent = '';
+  let info = '10もん できたら だいしが もらえるよ！';
   if (finished) {
+    loadRewards();
+    const id = awardPaper(rewards);
+    if (id !== -1) {
+      saveRewards();
+      prize.textContent = papers[id][1] + ' だいし「' + papers[id][0] + '」を ゲット！';
+    } else {
+      prize.textContent = '🎉 だいし 30しゅるい そろったよ！';
+    }
     const previous = times[0];
     times = topTen([...times, ticks]);
     rank = times.indexOf(ticks);

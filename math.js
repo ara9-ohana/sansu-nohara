@@ -57,8 +57,74 @@ function migrateStars(stars) {
   return {stars, counts};
 }
 
+// 旧版は全シールがガチャ由来。管理者による増減は消費した星に含めない。
+function spentStars(state) {
+  return state.spent ?? 5 * Object.values(state.counts).reduce((a,b) => a + b, 0);
+}
+
 function available(state) {
-  return state.stars - 5 * Object.values(state.counts).reduce((a,b) => a + b, 0);
+  return state.stars - spentStars(state);
+}
+
+function setStickerCount(state, icon, count) {
+  const used = (state.placed || []).filter(item => item.icon === icon).length;
+  if (!Number.isSafeInteger(count) || count < used || count > 999999) return false;
+  state.spent = spentStars(state);
+  state.counts[icon] = count;
+  return true;
+}
+
+// 保存した番号が変わらないように、台紙は末尾に追加する。
+const papers = [
+  ['のはら','🌼','🌳','hill','bceafa','fffde4','99d68a'],
+  ['みずたま','🫧','💧','dot','d5f4ff','e5fcff','8cd7ed'],
+  ['ももいろチェック','🎀','♡','grid','fff1ea','fff5fa','ffacc1'],
+  ['さくらの みち','🌸','🌸','hill','ffdae8','fff6ea','efafc6'],
+  ['ほしぞら','🌙','⭐','star','252b65','6263a4','f8d782'],
+  ['さんごの うみ','🪸','🐚','sea','a3edff','57b9da','ffdeb5'],
+  ['おかしの まち','🍭','🍬','town','fad6ff','fff5df','f8a5ae'],
+  ['ゆきやま','❄️','⛄','peak','9cd3fa','effaff','f7feff'],
+  ['にじの おか','🌈','☁️','hill','97e5f2','fff3b9','9bddac'],
+  ['レモンソーダ','🍋','🫧','dot','fff9b2','d3fff7','f4da50'],
+  ['ひまわりばたけ','🌻','☀️','hill','92d7fc','fff1bf','b1cf56'],
+  ['うちゅう','🪐','🚀','star','1e1749','503893','9ccfff'],
+  ['いちごピクニック','🍓','🧺','grid','fff7ef','ffe2e0','ed626c'],
+  ['たからじま','🏝️','💎','sea','85e1eb','b6faff','ffcf85'],
+  ['ゆうやけ','🌅','🎈','town','ff9d80','fff1b3','b67c93'],
+  ['きのこの もり','🍄','🌲','hill','bcead0','fff3c9','6ab394'],
+  ['あじさいの あめ','☔','💧','dot','cfcdfa','d8efff','999fe6'],
+  ['もみじやま','🍁','🍂','peak','ffdf9a','fff4d1','e38354'],
+  ['おもちゃばこ','🧸','🧩','grid','bcece0','fff2c0','76bbba'],
+  ['おまつり','🏮','🎆','town','292c64','984986','332653'],
+  ['ペンギンの くに','🧊','❄️','sea','caf4ff','9bd6ed','f6ffff'],
+  ['ハロウィン','🎃','🦇','town','563571','fda658','40264d'],
+  ['クリスマス','🎄','🎁','star','165365','328877','fff1cb'],
+  ['たんぽぽの かぜ','🌼','🦋','hill','fff3ae','ecffdc','acd876'],
+  ['ぶどうジュース','🍇','🫧','dot','e6cbff','fff2ff','ae7fda'],
+  ['オーロラ','✨','🌙','peak','233975','71e8c7','6d86ba'],
+  ['おんがくかい','🎹','🎵','grid','eedfff','fff6ef','c797df'],
+  ['ひみつの おしろ','🏰','👑','peak','c8bffa','ffeaf2','aa91d4'],
+  ['ゆめの うみ','🐚','🫧','sea','ffbde2','c7ceff','acebe4'],
+  ['きんいろの そら','👑','🌟','star','962f56','ef9032','ffef91']
+];
+
+function ownedPapers(state) {
+  return papers.map((_, i) => i).filter(i => i < 3 || state.unlocked?.includes(i));
+}
+
+function setPapers(state, ids) {
+  state.unlocked = papers.map((_, i) => i).filter(i => i >= 3 && ids.includes(i));
+  const owned = ownedPapers(state);
+  for (const [page, id] of Object.entries(state.backgrounds || {})) {
+    if (!owned.includes(id)) delete state.backgrounds[page];
+  }
+}
+
+function awardPaper(state) {
+  const owned = ownedPapers(state);
+  const id = papers.findIndex((_, i) => !owned.includes(i));
+  if (id !== -1) setPapers(state, [...owned, id]);
+  return id;
 }
 
 function drawSticker(state, random = Math.random) {
@@ -67,8 +133,9 @@ function drawSticker(state, random = Math.random) {
   const tier = tiers.find(t => (roll -= t.chance) < 0);
   const [icon, name] = tier.items[Math.floor(random() * tier.items.length)];
   const count = (state.counts[icon] || 0) + 1;
+  state.spent = spentStars(state) + 5;
   state.counts[icon] = count;
   return {tier, icon, name, count};
 }
 
-if (typeof module !== 'undefined') module.exports = { pool, round, hint, formatTime, topTen, tiers, migrateStars, available, drawSticker };
+if (typeof module !== 'undefined') module.exports = { pool, round, hint, formatTime, topTen, tiers, migrateStars, available, drawSticker, setStickerCount, papers, ownedPapers, setPapers, awardPaper };

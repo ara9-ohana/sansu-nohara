@@ -62,3 +62,26 @@ for (let i=0;i<100;i++) {
 }
 assert.deepEqual(distribution,[75,20,5]);
 console.log('30種類、旧シール引き継ぎ、星の消費、重複、排出率を確認');
+
+const { setStickerCount, papers, ownedPapers, setPapers, awardPaper } = require('./math');
+const old = {stars:13, counts:{'🐰':1}, placed:[{page:1,icon:'🐰'}]};
+assert.equal(available(old),8);
+assert.equal(setStickerCount(old,'🐰',0),false);
+assert.equal(setStickerCount(old,'🐰',2.5),false);
+assert.ok(setStickerCount(old,'🐰',5));
+assert.equal(available(old),8);
+assert.ok(drawSticker(old,()=>0));
+assert.ok(setStickerCount(old,'🐰',1));
+assert.equal(available(old),3);
+assert.equal(old.stars,13);
+assert.equal(new Set(papers.map(([name])=>name)).size,30);
+assert.deepEqual(ownedPapers(old),[0,1,2]);
+for (let i=3;i<30;i++) assert.equal(awardPaper(old),i);
+assert.equal(awardPaper(old),-1);
+old.backgrounds = {1:3,2:7};
+setPapers(old,[7,7,99]);
+assert.deepEqual(ownedPapers(old),[0,1,2,7]);
+assert.deepEqual(old.backgrounds,{2:7});
+assert.equal(old.placed.length,1);
+assert.equal(awardPaper(old),3);
+console.log('管理者の枚数変更と星の残高、台紙の初期状態・全27回の獲得・取得状況の修正を確認');

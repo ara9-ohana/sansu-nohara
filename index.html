@@ -47,6 +47,7 @@
  <h2 id="raceTitle"></h2>
  <div id="timeResult"></div>
  <p id="raceInfo"></p>
+ <div id="paperPrize" role="status"></div>
  <button id="go">スタート！</button>
  <h3 id="boardTitle"></h3>
  <ol id="records" aria-labelledby="boardTitle"></ol>
@@ -83,6 +84,7 @@
  <h2 id="settingsTitle">設定</h2>
  <button id="myStickers" aria-haspopup="dialog">シールちょう ・ はる／みる ›</button>
  <button id="viewRankings" aria-haspopup="dialog">タイムアタックの歴代ランキング ›</button>
+ <button id="openAdmin" aria-haspopup="dialog">管理者モード ›</button>
  <button id="closeSettings" autofocus>とじる</button>
 </dialog>
 <dialog id="rankings" aria-labelledby="rankTitle">
@@ -92,20 +94,50 @@
    <option value="plus">たしざん</option><option value="minus">ひきざん</option><option value="mix">まぜまぜ</option>
   </select>
   <ol id="history" aria-live="polite"></ol>
-  <button id="clearMenu">記録を消す…</button>
   <button id="closeRanking">とじる</button>
  </div>
+</dialog>
+<dialog id="admin" aria-labelledby="adminTitle">
+ <h2 id="adminTitle">管理者モード</h2>
+ <form id="challenge">
+  <p>保護者の方が計算して答えてください。</p>
+  <label id="problem" for="solution"></label>
+  <input id="solution" inputmode="numeric" maxlength="6" required autocomplete="off" autofocus>
+  <button class="primary">管理者モードを開く</button>
+ </form>
+ <div id="adminTools" hidden>
+  <button id="editCounts">シールの枚数を修正</button>
+  <button id="editPapers">台紙の取得状況を修正</button>
+  <button id="clearMenu">タイムアタックの記録を消す…</button>
+ </div>
+ <form id="countPanel" hidden>
+  <label for="animal">シールの種類</label>
+  <select id="animal"></select>
+  <p id="placedCount"></p>
+  <label for="quantity">合計枚数（貼った分を含む）</label>
+  <input id="quantity" type="number" inputmode="numeric" required max="999999">
+  <small>星の数は変わりません。</small>
+  <button class="primary">枚数を保存</button>
+ </form>
+ <form id="paperPanel" hidden>
+  <p>取得済みの台紙にチェックを入れてください。基本の3種類は常に使えます。</p>
+  <small>外した台紙のページは「のはら」に戻ります。貼ったシールは残ります。</small>
+  <div id="paperList"></div>
+  <button class="primary">取得状況を保存</button>
+ </form>
  <div id="clearPanel" hidden>
   <label for="scope">消す記録を選んでください</label>
   <select id="scope">
    <option value="plus">たしざん</option><option value="minus">ひきざん</option>
    <option value="mix">まぜまぜ</option><option value="all">すべての種類</option>
   </select>
-  <p>消した記録は元に戻せません。<br>星とシールは残ります。</p>
+  <p>消した記録は元に戻せません。<br>星・シール・台紙は残ります。</p>
   <button id="confirmClear">記録を消す</button>
-  <button id="cancelClear">キャンセル</button>
+
  </div>
  <p id="notice" role="status"></p>
+ <button id="cancelClear" hidden>キャンセル</button>
+ <button id="closeAdmin">とじる</button>
 
 </dialog>
 <dialog id="machine" aria-labelledby="machineTitle">
@@ -120,6 +152,8 @@
 <dialog id="book" aria-labelledby="bookTitle">
  <h2 id="bookTitle">シールちょう</h2>
  <div id="pages"><button id="prevPage">‹ まえ</button><span id="pageNo"></span><button id="nextPage">つぎ ›</button></div>
+ <label id="paperLabel" for="paper"></label>
+ <select id="paper"></select>
  <div id="sheet" aria-label="シールを はる ばしょ"></div>
  <p id="sheetTip" role="status"></p>
  <div id="palette"></div>
