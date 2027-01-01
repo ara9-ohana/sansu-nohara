@@ -110,10 +110,11 @@ console.log('星の残高変更、入力制限、旧版からの引き継ぎ、�
 const { adminProblem, stickersToRemove } = require('./math');
 for (let i=0;i<500;i++) {
   const {text,answer} = adminProblem();
-  assert.match(text,/^[1-9] × [1-9] ＋ [1-9] ÷ [1-9] − [1-9] ＝$/);
-  const [a,b,c,d,e] = text.match(/[0-9]/g).map(Number);
-  assert.equal(c%d,0);
-  assert.equal(answer,a*b+c/d-e);
+  assert.match(text,/^[1-9] [×÷] [1-9] [＋−] [1-9] ＝$/);
+  const [a,op,b,sign,c] = text.split(' ');
+  if (op === '÷') assert.equal(a % b,0);
+  const first = op === '×' ? a * b : a / b;
+  assert.equal(answer,sign === '＋' ? first + Number(c) : first - c);
   assert.ok(answer>0 && answer<100);
 }
 const album = {stars:40, counts:{'🐰':5,'🐱':1}, placed:[

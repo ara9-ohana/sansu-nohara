@@ -75,13 +75,15 @@ function setStarBalance(state, balance) {
 
 function adminProblem() {
   const pick = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
-  const a = pick(3, 9), b = pick(3, 9);
-  const divisor = pick(2, 4);
-  const dividend = divisor * pick(2, Math.floor(9 / divisor));
-  const minus = pick(1, 9);
+  const divide = Math.random() < 0.5;
+  const b = divide ? pick(2, 4) : pick(3, 9);
+  const a = divide ? b * pick(2, Math.floor(9 / b)) : pick(3, 9);
+  const first = divide ? a / b : a * b;
+  const subtract = Math.random() < 0.5;
+  const c = pick(1, subtract ? Math.min(9, first - 1) : 9);
   return {
-    text: a + ' × ' + b + ' ＋ ' + dividend + ' ÷ ' + divisor + ' − ' + minus + ' ＝',
-    answer: a * b + dividend / divisor - minus
+    text: a + (divide ? ' ÷ ' : ' × ') + b + (subtract ? ' − ' : ' ＋ ') + c + ' ＝',
+    answer: subtract ? first - c : first + c
   };
 }
 
