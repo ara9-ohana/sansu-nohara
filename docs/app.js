@@ -48,11 +48,107 @@ function updateRewards() {
   byId('goal').textContent = label;
   byId('menuGoal').textContent = label;
   byId('balance').textContent = '⭐ ' + stars + 'こ ・ ' + label;
-  byId('spin').disabled = !plays;
+  byId('spin').disabled = spinning || !plays;
   if (byId('book').open) renderBook();
 }
 
+const sheet = byId('sheet');
+const palette = byId('palette');
+const names = new Map(tiers.flatMap(t => t.items));
+let selected = '', page = 1;
+function remaining(icon) {
+  return (rewards.counts[icon] || 0) - (rewards.placed || []).filter(s => s.icon === icon).length;
+}
+function point(event) {
+  const rect = sheet.getBoundingClientRect();
+  const clamp = n => Math.max(0, Math.min(1,n));
+  return {
+    x:clamp(((event.clientX - rect.left) / rect.width - .07) / .86),
+    y:clamp(((event.clientY - rect.top) / rect.height - .09) / .82)
+  };
+}
+function position(button, item) {
+  button.style.left = item.x * 86 + '%';
+  button.style.top = item.y * 82 + '%';
+}
+function addSticker(item) {
+  const button = document.createElement('button');
+  button.textContent = item.icon;
+  button.setAttribute('aria-label',names.get(item.icon) + 'を はがす');
+  position(button,item);
+  sheet.append(button);
+  let origin, moved = false;
+  button.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    moved = false;
+    origin = event;
+    button.setPointerCapture(event.pointerId);
+  };
+  button.onpointermove = event => {
+    if (origin?.pointerId !== event.pointerId) return;
+    if (Math.hypot(event.clientX-origin.clientX,event.clientY-origin.clientY)>5) moved = true;
+    if (moved) position(button,point(event));
+  };
+  button.onpointercancel = () => { origin = null; position(button,item); };
+  button.onpointerup = event => {
+    if (origin?.pointerId !== event.pointerId) return;
+    origin = null;
+    if (moved) {
+      selected = '';
+      Object.assign(item,point(event));
+      saveRewards();
+    }
+  };
+  button.onclick = event => {
+    event.stopPropagation();
+    if (moved && event.detail) return;
+    rewards.placed = rewards.placed.filter(s => s !== item);
+    selected = '';
+    saveRewards();
+  };
+}
+sheet.onclick = event => {
+  if (event.target !== sheet || !selected || remaining(selected) <= 0) return;
+  rewards.placed ??= [];
+  rewards.placed.push({icon:selected, page, ...point(event)});
+  selected = '';
+  saveRewards();
+};
+function renderSheet() {
+  sheet.replaceChildren();
+  let last = 0;
+  for (const item of rewards.placed || []) {
+    last = Math.max(last,item.page);
+    if (item.page === page) addSticker(item);
+  }
+  byId('pageNo').textContent = page + ' ページ';
+  byId('prevPage').disabled = page === 1;
+  byId('nextPage').disabled = page > last;
+  byId('nextPage').textContent = page === last ? '＋ ページ' : 'つぎ ›';
+  if (remaining(selected) <= 0) selected = '';
+  palette.replaceChildren();
+  for (const [icon,name] of names) {
+    const n = remaining(icon);
+    if (n <= 0) continue;
+    const key = document.createElement('button');
+    key.setAttribute('aria-label',name + ' のこり ' + n + 'まい');
+    key.setAttribute('aria-pressed',selected === icon);
+    key.textContent = icon + ' ×' + n;
+    key.onclick = () => {
+      selected = selected === icon ? '' : icon;
+      renderSheet();
+    };
+    palette.append(key);
+  }
+  byId('sheetTip').textContent = selected ? selected + ' はりたい ばしょを タップ！'
+    : palette.childElementCount ? 'シールを えらんで すきな ばしょに はろう'
+    : last ? 'はがすと また はれるよ' : 'ガチャで シールを あつめよう！';
+}
+byId('prevPage').onclick = () => { page--; renderSheet(); };
+byId('nextPage').onclick = () => { page++; renderSheet(); };
+
 function renderBook() {
+  renderSheet();
   const counts = Object.values(rewards.counts);
   byId('summary').textContent = counts.filter(Boolean).length + ' / 30しゅるい ・ ' +
     counts.reduce((a,b) => a+b,0) + 'まい ・ ほし ぜんぶで ' + rewards.stars + 'こ';
@@ -78,22 +174,41 @@ byId('rates').textContent = tiers.map(t => t.name + ' ' + t.chance + '%').join('
 byId('album').onclick = byId('menuGacha').onclick = () => {
   loadRewards();
   updateRewards();
+  if (spinning) return byId('machine').showModal();
   byId('drop').innerHTML = '<b class="capsule">★</b>ほし 5こで 1かい！';
   byId('drop').className = '';
   byId('machine').showModal();
 };
-byId('spin').onclick = () => {
+let spinning = false;
+function stopSpin() {
+  spinning = false;
+  byId('openBook').disabled = false;
+  updateRewards();
+}
+byId('spin').onclick = async () => {
+  if (spinning) return;
   loadRewards();
   const result = drawSticker(rewards);
   if (!result) return updateRewards();
+  spinning = true;
+  byId('openBook').disabled = true;
   saveRewards();
   byId('prize').hidden = true;
+  const drop = byId('drop');
+  drop.className = 'rolling';
+  drop.innerHTML = '<div class="dispenser" aria-hidden="true"><div class="globe"></div><div class="knob"></div></div><b class="capsule">★</b>ガチャ ガチャ…';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    await new Promise(resolve => setTimeout(resolve, 1450));
+  }
   const {tier,icon,name,count} = result;
-  byId('drop').className = 'tier' + tiers.indexOf(tier);
-  byId('drop').innerHTML = tier.name + '<b>' + icon + '</b>' + name +
+  drop.className = 'tier' + tiers.indexOf(tier);
+  drop.innerHTML = tier.name + '<b>' + icon + '</b>' + name +
     (count === 1 ? ' ・ はじめて！' : ' ・ ' + count + 'まいめ！');
+  stopSpin();
 };
 byId('openBook').onclick = byId('myStickers').onclick = () => {
+  selected = '';
+  loadRewards();
   renderBook();
   byId('book').showModal();
   byId('book').scrollTop = 0;
@@ -117,28 +232,41 @@ window.addEventListener('storage', event => {
   } else if (event.key?.startsWith('sansu-nohara.time10.')) {
     delete records[event.key.split('.').pop()];
   }
+  if (rankings.open && event.key === recordKey(category.value)) refreshRankings();
 });
 const recordKey = (kind = mode) => 'sansu-nohara.time10.' + kind;
 
 const options = byId('options');
 const scope = byId('scope');
-byId('settings').onclick = () => {
-  byId('myStickers').hidden = false;
-  byId('clearMenu').hidden = false;
+const category = byId('category');
+const rankings = byId('rankings');
+function refreshRankings() {
+  const kind = category.value;
+  renderTimes(byId('history'), records[kind] ?? readRecords(kind));
+}
+function showRankings() {
   byId('clearPanel').hidden = true;
+  byId('rankingBody').hidden = false;
   byId('notice').textContent = '';
-  byId('closeSettings').textContent = 'とじる';
-  options.showModal();
-};
+  refreshRankings();
+}
+byId('settings').onclick = () => options.showModal();
 byId('closeSettings').onclick = () => options.close();
+byId('viewRankings').onclick = () => {
+  category.value = mode;
+  showRankings();
+  rankings.showModal();
+};
+category.onchange = showRankings;
 byId('clearMenu').onclick = () => {
-  byId('myStickers').hidden = true;
-  byId('clearMenu').hidden = true;
+  byId('rankingBody').hidden = true;
   byId('clearPanel').hidden = false;
-  byId('closeSettings').textContent = 'キャンセル';
-  scope.value = mode;
+  byId('notice').textContent = '';
+  scope.value = category.value;
   scope.focus();
 };
+byId('cancelClear').onclick = showRankings;
+byId('closeRanking').onclick = () => rankings.close();
 byId('confirmClear').onclick = () => {
   const kinds = scope.value === 'all' ? Array.from(modes, b => b.dataset.mode) : [scope.value];
   let failed = false;
@@ -151,16 +279,15 @@ byId('confirmClear').onclick = () => {
     }
   }
   if (kinds.includes(mode) && !byId('game').hidden && !byId('race').hidden) showRace();
+  showRankings();
   byId('notice').textContent = failed ? '端末の記録を消せませんでした。'
     : scope.selectedOptions[0].textContent + 'の記録を消しました。';
-  byId('clearPanel').hidden = true;
-  byId('closeSettings').textContent = 'とじる';
-  byId('closeSettings').focus();
+  category.focus();
 };
 
-function readRecords() {
+function readRecords(kind = mode) {
   try {
-    const data = JSON.parse(localStorage.getItem(recordKey()) || '[]');
+    const data = JSON.parse(localStorage.getItem(recordKey(kind)) || '[]');
     return Array.isArray(data) ? topTen(data) : [];
   } catch {
     byId('unsaved').hidden = false;
@@ -197,7 +324,11 @@ function showRace(ticks) {
   }
   records[mode] = times;
   byId('raceInfo').textContent = info;
-  byId('records').innerHTML = times.length ? times.map((time, i) =>
+  renderTimes(byId('records'), times, rank);
+}
+
+function renderTimes(list, times, rank = -1) {
+  list.innerHTML = times.length ? times.map((time, i) =>
     '<li class="' + (rank === i ? 'current' : '') + '"><span>' +
     (times.indexOf(time) + 1) + 'い</span>' + formatTime(time) + '</li>').join('')
     : '<li>まだ きろくが ないよ</li>';

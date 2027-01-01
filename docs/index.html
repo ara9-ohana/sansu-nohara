@@ -86,8 +86,20 @@
 </div>
 <dialog id="options" aria-labelledby="settingsTitle">
  <h2 id="settingsTitle">設定</h2>
- <button id="myStickers" aria-haspopup="dialog">シールちょう ・ もっている枚数 ›</button>
- <button id="clearMenu">タイムアタックの歴代記録を消す ›</button>
+ <button id="myStickers" aria-haspopup="dialog">シールちょう ・ はる／みる ›</button>
+ <button id="viewRankings" aria-haspopup="dialog">タイムアタックの歴代ランキング ›</button>
+ <button id="closeSettings" autofocus>とじる</button>
+</dialog>
+<dialog id="rankings" aria-labelledby="rankTitle">
+ <h2 id="rankTitle">🏆 歴代ランキング TOP 10</h2>
+ <div id="rankingBody">
+  <select id="category" aria-label="もんだいの しゅるい">
+   <option value="plus">たしざん</option><option value="minus">ひきざん</option><option value="mix">まぜまぜ</option>
+  </select>
+  <ol id="history" aria-live="polite"></ol>
+  <button id="clearMenu">記録を消す…</button>
+  <button id="closeRanking">とじる</button>
+ </div>
  <div id="clearPanel" hidden>
   <label for="scope">消す記録を選んでください</label>
   <select id="scope">
@@ -96,9 +108,10 @@
   </select>
   <p>消した記録は元に戻せません。<br>星とシールは残ります。</p>
   <button id="confirmClear">記録を消す</button>
+  <button id="cancelClear">キャンセル</button>
  </div>
  <p id="notice" role="status"></p>
- <button id="closeSettings" autofocus>とじる</button>
+
 </dialog>
 <dialog id="machine" aria-labelledby="machineTitle">
  <h2 id="machineTitle">シールガチャ</h2>
@@ -111,6 +124,11 @@
 </dialog>
 <dialog id="book" aria-labelledby="bookTitle">
  <h2 id="bookTitle">シールちょう</h2>
+ <div id="pages"><button id="prevPage">‹ まえ</button><span id="pageNo"></span><button id="nextPage">つぎ ›</button></div>
+ <div id="sheet" aria-label="シールを はる ばしょ"></div>
+ <p id="sheetTip" role="status"></p>
+ <div id="palette"></div>
+ <small>うごかすと いどう ・ タップで はがす</small>
  <p id="summary"></p>
  <div id="stickers"></div>
  <form method="dialog"><button autofocus>とじる</button></form>
