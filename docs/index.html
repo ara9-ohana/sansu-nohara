@@ -30,11 +30,23 @@
 <button id="restart">↻ はじめから</button>
 </header>
 <main>
+<nav id="types" aria-label="あそびかた">
+<button id="normal">通常モード</button><button id="attack">タイムアタック</button>
+</nav>
 <nav aria-label="もんだいの しゅるい">
 <button data-mode="plus">たしざん</button><button data-mode="minus">ひきざん</button><button data-mode="mix">まぜまぜ</button>
 </nav>
 <section>
-<div id="progress"><span id="count"></span><div id="stars"></div></div>
+<div id="race" hidden>
+ <h2 id="raceTitle"></h2>
+ <div id="timeResult"></div>
+ <p id="raceInfo"></p>
+ <button id="go">スタート！</button>
+ <h3 id="boardTitle"></h3>
+ <ol id="records" aria-labelledby="boardTitle"></ol>
+ <small id="unsaved" hidden>きろくは この がめんを とじるまで だよ</small>
+</div>
+<div id="progress"><span id="count"></span><div id="stars"></div><span id="timer" role="timer" hidden></span></div>
 <div id="play">
 <div class="guide">
 <svg viewBox="0 0 100 100" width="76" role="img" aria-label="うさぎ">
@@ -53,12 +65,14 @@
 <button id="next" hidden>つぎへ →</button>
 </div>
 <div id="finish" hidden><div class="medal">★</div><h2>ぜんぶ できたね！</h2><p>ほしを ５こ あつめたよ！</p><button id="again">もういちど</button></div>
+<div id="rewards">
 <button id="album" aria-haspopup="dialog">
  <span>⭐ <span id="total"></span>こ</span>
  <span id="goal"></span>
  <span>シールちょう ›</span>
 </button>
 <small id="temporary" hidden>ほしは この がめんを とじるまで だよ</small>
+</div>
 </section>
 <dialog id="book" aria-labelledby="bookTitle">
  <h2 id="bookTitle">どうぶつ シールちょう</h2>

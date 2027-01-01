@@ -68,3 +68,20 @@ i{width:clamp(14px,4vw,21px);aspect-ratio:1;border-radius:50%;background:#53b6cc
  #prize b{animation:pop .45s ease-out}
  @keyframes pop{from{transform:scale(.4) rotate(-15deg)}70%{transform:scale(1.15)}}
 }
+
+#types{background:#ffffffa8;border-radius:22px;padding:5px;gap:4px;margin-bottom:10px}
+#types button{font-size:clamp(15px,4vw,18px);padding:9px 0;background:transparent;box-shadow:none}
+#types [aria-pressed=true]{background:#20605c;color:white}
+#types #attack[aria-pressed=true]{background:#a74616}
+#timer,#timeResult,#records{font-family:Arial,"Meiryo",sans-serif;font-variant-numeric:tabular-nums}
+#timer{font-size:24px;color:#a74616}
+#race h2{font-size:22px;margin:4px 0}
+#timeResult{font-size:clamp(42px,12vw,62px);color:#a74616}
+#raceInfo{font-size:15px;margin:8px 0 16px;color:#20605c}
+#go{background:#b54c19;color:white;--shadow:#84330f;width:100%;padding:13px;font-size:21px}
+#boardTitle{font-size:18px;border-top:2px dashed #dae8e9;padding-top:16px;margin:24px 0 10px}
+#records{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:17px}
+#records li{display:flex;justify-content:center;gap:20px;padding:5px;border-radius:10px;background:#ebf6ff}
+#records span{width:3em;text-align:left}
+#records .current{background:#fff1b5;color:#74470e}
+@media(max-height:800px){#types{margin-bottom:7px}#types button{padding:6px 0}}

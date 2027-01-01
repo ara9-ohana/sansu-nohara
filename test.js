@@ -25,3 +25,19 @@ for (const mode of ['plus','minus','mix']) {
 }
 console.log('全72問とヒント、300セットの出題を確認');
 
+
+const { formatTime, topTen } = require('./math');
+for (const mode of ['plus','minus','mix']) {
+  for (let i=0;i<100;i++) {
+    const set = round(mode,10);
+    assert.equal(set.length,10);
+    assert.equal(new Set(set.map(q=>JSON.stringify(q))).size,10);
+    assert.equal(set.filter(q=>q.op==='＋').length, {plus:10,minus:0,mix:5}[mode]);
+  }
+}
+assert.equal(formatTime(1),'00:00.01');
+assert.equal(formatTime(5999),'00:59.99');
+assert.equal(formatTime(6000),'01:00.00');
+assert.equal(formatTime(7543),'01:15.43');
+assert.deepEqual(topTen([10,1,4,3,5,2,6,9,7,8,11,2,-1,null,'1']),[1,2,2,3,4,5,6,7,8,9]);
+console.log('10問×300セット、1/100秒表示、歴代10件の並びを確認');

@@ -54,15 +54,105 @@ window.addEventListener('storage', event => {
 });
 updateAlbum();
 
-function start(selected = mode) {
+let timed = false;
+let startedAt, frame;
+const records = {};
+window.addEventListener('storage', event => {
+  if (event.key === recordKey()) {
+    delete records[mode];
+    if (!byId('race').hidden) showRace();
+  } else if (event.key?.startsWith('sansu-nohara.time10.')) {
+    delete records[event.key.split('.').pop()];
+  }
+});
+const recordKey = () => 'sansu-nohara.time10.' + mode;
+
+function readRecords() {
+  try {
+    const data = JSON.parse(localStorage.getItem(recordKey()) || '[]');
+    return Array.isArray(data) ? topTen(data) : [];
+  } catch {
+    byId('unsaved').hidden = false;
+    return [];
+  }
+}
+
+function showRace(ticks) {
+  cancelAnimationFrame(frame);
+  byId('progress').hidden = byId('play').hidden = byId('finish').hidden = true;
+  byId('race').hidden = false;
+  const finished = ticks !== undefined;
+  const label = Array.from(modes).find(b => b.dataset.mode === mode).textContent;
+  byId('raceTitle').textContent = finished ? '10もん クリア！' : '10もんに ちょうせん！';
+  byId('timeResult').textContent = formatTime(ticks ?? 0);
+  byId('go').textContent = finished ? 'もういちど！' : 'スタート！';
+  byId('boardTitle').textContent = '🏆 ' + label + ' ・ 歴代 TOP 10';
+  let times = records[mode] ?? readRecords();
+  let rank = -1;
+  let info = 'せいかいすると つぎの もんだいに すすむよ';
+  if (finished) {
+    const previous = times[0];
+    times = topTen([...times, ticks]);
+    rank = times.indexOf(ticks);
+    info = rank < 0 ? 'さいごまで がんばったね！'
+      : previous === undefined || ticks < previous ? '🏅 しんきろく！ 1い！'
+      : 'こんかいは ' + (rank + 1) + 'い！';
+    try {
+      localStorage.setItem(recordKey(), JSON.stringify(times));
+    } catch {
+      byId('unsaved').hidden = false;
+    }
+    byId('go').focus({preventScroll:true});
+  }
+  records[mode] = times;
+  byId('raceInfo').textContent = info;
+  byId('records').innerHTML = times.length ? times.map((time, i) =>
+    '<li class="' + (rank === i ? 'current' : '') + '"><span>' +
+    (times.indexOf(time) + 1) + 'い</span>' + formatTime(time) + '</li>').join('')
+    : '<li>まだ きろくが ないよ</li>';
+}
+
+function tick() {
+  byId('timer').textContent = formatTime(Math.floor((performance.now() - startedAt) / 10));
+  frame = requestAnimationFrame(tick);
+}
+
+byId('go').onclick = () => {
+  questions = round(mode, 10);
+  score = 0;
+  byId('race').hidden = true;
+  byId('progress').hidden = false;
+  showQuestion();
+  startedAt = performance.now();
+  tick();
+};
+
+byId('normal').onclick = () => { if (timed) start(mode, false); };
+byId('attack').onclick = () => { if (!timed) start(mode, true); };
+
+function start(selected = mode, attack = timed) {
+  cancelAnimationFrame(frame);
+  timed = attack;
+  input = '';
+  byId('normal').setAttribute('aria-pressed', !timed);
+  byId('attack').setAttribute('aria-pressed', timed);
+  byId('rewards').hidden = byId('stars').hidden = timed;
+  byId('timer').hidden = !timed;
+  byId('race').hidden = true;
+  byId('progress').hidden = false;
   mode = selected;
   modes.forEach(button => button.setAttribute('aria-pressed', button.dataset.mode === mode));
+  if (timed) return showRace();
   questions = round(mode);
   score = 0;
   showQuestion();
 }
 
 function progress() {
+  if (timed) {
+    byId('count').textContent = (score + 1) + ' もんめ / 10';
+    return;
+  }
   byId('count').textContent = score === 5 ? '５もん クリア！' : `${score + (solved ? 0 : 1)} もんめ / 5`;
   byId('stars').innerHTML = Array.from({length:5}, (_, i) =>
     `<svg viewBox="0 0 40 40" class="${i < score ? 'won' : ''}"><use href="#star"/></svg>`).join('');
@@ -73,15 +163,16 @@ function showQuestion() {
   solved = false;
   input = '';
   progress();
-  byId('play').hidden = score === 5;
-  byId('finish').hidden = score !== 5;
-  if (score === 5) return;
+  byId('play').hidden = score === questions.length;
+  byId('finish').hidden = score !== questions.length;
+  if (score === questions.length) return;
   const {a,b,op} = questions[score];
   byId('question').textContent = `${a} ${op} ${b} ＝`;
   byId('message').textContent = 'こたえは いくつ？';
   byId('visual').hidden = byId('next').hidden = true;
   byId('help').setAttribute('aria-expanded', false);
-  byId('actions').hidden = byId('pad').hidden = byId('help').hidden = false;
+  byId('actions').hidden = byId('pad').hidden = false;
+  byId('help').hidden = timed;
   update('');
 }
 
@@ -92,7 +183,7 @@ function update(value) {
 }
 
 function press(key) {
-  if (score === 5 || solved) return;
+  if (byId('play').hidden || solved) return;
   if (key === 'Backspace') update(input.slice(0,-1));
   else if (/^[0-9]$/.test(key)) update(input.length === 2 || input === '0' ? key : input + key);
   else if (key === 'Enter' && input) {
@@ -103,6 +194,15 @@ function press(key) {
     }
     solved = true;
     score++;
+    if (timed) {
+      if (score === questions.length) {
+        showRace(Math.round((performance.now() - startedAt) / 10));
+      } else {
+        showQuestion();
+        byId('message').textContent = 'せいかい！ そのちょうし！';
+      }
+      return;
+    }
     winStar();
     progress();
     byId('message').textContent = 'せいかい！ すごいね！';
@@ -139,7 +239,7 @@ byId('next').onclick = showQuestion;
 byId('erase').onclick = () => press('Backspace');
 byId('check').onclick = () => press('Enter');
 document.addEventListener('keydown', event => {
-  if (byId('book').open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (byId('play').hidden || byId('book').open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
   if (event.key === 'Enter' && input && !solved && event.target !== byId('help')) event.preventDefault();
   else if (!/^(Backspace|[0-9])$/.test(event.key)) return;
   press(event.key);

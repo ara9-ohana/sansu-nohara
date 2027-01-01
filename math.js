@@ -9,12 +9,12 @@ function pool(mode) {
   return pairs;
 }
 
-function round(mode) {
+function round(mode, size = 5) {
   const choose = (items, n) =>
     Array.from({ length: n }, () => items.splice(Math.floor(Math.random() * items.length), 1)[0]);
-  if (mode !== 'mix') return choose(pool(mode), 5);
-  const n = Math.random() < .5 ? 2 : 3;
-  return choose([...choose(pool('plus'), n), ...choose(pool('minus'), 5 - n)], 5);
+  if (mode !== 'mix') return choose(pool(mode), size);
+  const n = Math.floor(size / 2) + (size % 2 && Math.random() < .5 ? 1 : 0);
+  return choose([...choose(pool('plus'), n), ...choose(pool('minus'), size - n)], size);
 }
 
 function hint({ a, b, op }) {
@@ -24,4 +24,13 @@ function hint({ a, b, op }) {
   }
   return [10 - b, b, a - 10, `10 から ${b} を ひこう。のこりに ${a - 10} を たそう！`];
 }
-if (typeof module !== 'undefined') module.exports = { pool, round, hint };
+function formatTime(ticks) {
+  const pad = n => String(n).padStart(2, '0');
+  return pad(Math.floor(ticks / 6000)) + ':' + pad(Math.floor(ticks / 100) % 60) + '.' + pad(ticks % 100);
+}
+
+function topTen(times) {
+  return times.filter(t => Number.isSafeInteger(t) && t >= 0).sort((a,b) => a - b).slice(0,10);
+}
+
+if (typeof module !== 'undefined') module.exports = { pool, round, hint, formatTime, topTen };
