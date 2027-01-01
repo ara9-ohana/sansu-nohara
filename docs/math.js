@@ -73,9 +73,28 @@ function setStarBalance(state, balance) {
   return true;
 }
 
-function setStickerCount(state, icon, count) {
-  const used = (state.placed || []).filter(item => item.icon === icon).length;
-  if (!Number.isSafeInteger(count) || count < used || count > 999999) return false;
+function adminProblem() {
+  const pick = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+  const a = pick(3, 9), b = pick(3, 9);
+  const divisor = pick(2, 4);
+  const dividend = divisor * pick(2, Math.floor(9 / divisor));
+  const minus = pick(1, 9);
+  return {
+    text: a + ' × ' + b + ' ＋ ' + dividend + ' ÷ ' + divisor + ' − ' + minus + ' ＝',
+    answer: a * b + dividend / divisor - minus
+  };
+}
+
+// 貼った順に保存しているため、古いものを優先して残す。
+function stickersToRemove(state, icon, count) {
+  return (state.placed || []).filter(item => item.icon === icon).slice(count);
+}
+
+function setStickerCount(state, icon, count, confirmed = false) {
+  if (!Number.isSafeInteger(count) || count < 0 || count > 999999) return false;
+  const removed = new Set(stickersToRemove(state, icon, count));
+  if (removed.size && !confirmed) return false;
+  if (removed.size) state.placed = state.placed.filter(item => !removed.has(item));
   state.spent = spentStars(state);
   state.counts[icon] = count;
   return true;
@@ -145,4 +164,4 @@ function drawSticker(state, random = Math.random) {
   return {tier, icon, name, count};
 }
 
-if (typeof module !== 'undefined') module.exports = { pool, round, hint, formatTime, topTen, tiers, migrateStars, available, drawSticker, setStarBalance, setStickerCount, papers, ownedPapers, setPapers, awardPaper };
+if (typeof module !== 'undefined') module.exports = { adminProblem, stickersToRemove, pool, round, hint, formatTime, topTen, tiers, migrateStars, available, drawSticker, setStarBalance, setStickerCount, papers, ownedPapers, setPapers, awardPaper };

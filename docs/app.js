@@ -303,11 +303,9 @@ function canEdit() {
 }
 byId('openAdmin').onclick = () => {
   authorized = false;
-  const a = 13 + Math.floor(Math.random() * 17);
-  const b = 6 + Math.floor(Math.random() * 4);
-  const c = 12 + Math.floor(Math.random() * 36);
-  solution = a * b - c;
-  byId('problem').textContent = a + ' × ' + b + ' − ' + c + ' ＝';
+  const problem = adminProblem();
+  solution = problem.answer;
+  byId('problem').textContent = problem.text;
   byId('solution').value = '';
   adminPanel('challenge');
   admin.showModal();
@@ -335,28 +333,74 @@ admin.onclose = () => {
 };
 byId('cancelClear').onclick = () => adminPanel('adminTools');
 
-for (const [icon,name] of names) animal.add(new Option(icon + ' ' + name, icon));
+const starBalance = byId('starBalance');
+const allowPeel = byId('allowPeel');
+let previewKey = '';
+
+function editNumber(field, preview) {
+  field.oninput = preview;
+  for (const button of field.form.querySelectorAll('[data-step]')) {
+    button.onclick = () => {
+      const next = (field.valueAsNumber || 0) + Number(button.dataset.step);
+      field.value = Math.max(0, Math.min(Number(field.max), next));
+      preview();
+    };
+  }
+}
+
+function previewStars() {
+  const next = starBalance.valueAsNumber;
+  byId('starPreview').textContent = starBalance.validity.valid
+    ? available(rewards) + ' 個 → ' + next + ' 個（ガチャ ' + Math.floor(next / 5) + ' 回）'
+    : '0〜999999 の整数を入力してください。';
+}
+function previewCount() {
+  const icon = animal.value;
+  const count = rewards.counts[icon] || 0;
+  const next = quantity.valueAsNumber;
+  const used = count - remaining(icon);
+  byId('placedCount').textContent = '現在 ' + count + ' 枚（手持ち ' + (count - used) + ' 枚・貼付済み ' + used + ' 枚）';
+  byId('countPreview').textContent = quantity.validity.valid
+    ? icon + ' ' + count + ' 枚 → ' + next + ' 枚（手持ち ' + Math.max(0, next - used) + ' 枚）'
+    : '0〜999999 の整数を入力してください。';
+  const removed = quantity.validity.valid ? stickersToRemove(rewards, icon, next) : [];
+  previewKey = JSON.stringify([icon, count, next, removed]);
+  allowPeel.checked = false;
+  allowPeel.required = removed.length > 0;
+  byId('peelWarning').hidden = !removed.length;
+  if (!removed.length) return;
+  const pages = new Map();
+  for (const item of removed) pages.set(item.page, (pages.get(item.page) || 0) + 1);
+  const where = Array.from(pages, ([n, amount]) => n + 'ページ目 ' + amount + '枚').join('、');
+  byId('peelText').textContent = '⚠ シール帳から「' + names.get(icon) + '」を ' + removed.length +
+    ' 枚はがします（' + where + '）。最後に貼ったものから順に、手持ちに戻さず減らします。';
+}
+editNumber(starBalance, previewStars);
+editNumber(quantity, previewCount);
 animal.onchange = () => {
-  const count = rewards.counts[animal.value] || 0;
-  const used = count - remaining(animal.value);
-  quantity.min = used;
-  quantity.value = count;
-  byId('placedCount').textContent = '貼った枚数は ' + used + ' 枚です。これより少なくするには先にシールをはがしてください。';
+  quantity.value = rewards.counts[animal.value] || 0;
+  previewCount();
 };
 byId('editCounts').onclick = () => {
   loadRewards();
-  animal.onchange();
+  const previous = animal.value;
+  animal.replaceChildren();
+  for (const [icon,name] of names) {
+    animal.add(new Option(icon + ' ' + name + '　' + (rewards.counts[icon] || 0) + '枚', icon));
+  }
+  if (previous) animal.value = previous;
   adminPanel('countPanel');
+  animal.onchange();
 };
 function saved(message) {
   saveRewards();
   adminPanel('adminTools', temporary ? '端末に保存できないため、この画面を閉じるまで反映します。' : message);
 }
-const starBalance = byId('starBalance');
 byId('editStars').onclick = () => {
   loadRewards();
   starBalance.value = available(rewards);
   adminPanel('starPanel');
+  previewStars();
 };
 byId('starPanel').onsubmit = event => {
   event.preventDefault();
@@ -372,11 +416,14 @@ byId('countPanel').onsubmit = event => {
   event.preventDefault();
   if (!canEdit()) return;
   loadRewards();
-  if (!setStickerCount(rewards, animal.value, quantity.valueAsNumber)) {
-    animal.onchange();
-    notice.textContent = '貼った枚数を確認してください。';
+  const key = previewKey;
+  const confirmed = allowPeel.checked;
+  previewCount();
+  if (allowPeel.required && (!confirmed || key !== previewKey)) {
+    notice.textContent = 'はがすシールを確認してください。';
     return;
   }
+  if (!setStickerCount(rewards, animal.value, quantity.valueAsNumber, confirmed)) return;
   saved(names.get(animal.value) + 'を ' + quantity.value + ' 枚に変更しました。');
 };
 byId('editPapers').onclick = () => {

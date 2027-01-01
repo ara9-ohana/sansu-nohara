@@ -118,9 +118,18 @@
   <button id="clearMenu">タイムアタックの記録を消す…</button>
  </div>
  <form id="starPanel" hidden>
-  <label for="starBalance">ガチャに使える星の個数</label>
-  <input id="starBalance" type="number" inputmode="numeric" min="0" max="999999" required>
-  <small>変更後の個数を入力してください。<br>累計の星も同じ分だけ増減します。<br>使用済みの星やシールは変わりません。</small>
+  <label for="starBalance">⭐ ガチャに使える星の個数</label>
+  <div class="stepper">
+   <button type="button" data-step="-1" aria-label="1減らす">−</button>
+   <input id="starBalance" type="number" inputmode="numeric" min="0" max="999999" required>
+   <button type="button" data-step="1" aria-label="1増やす">＋</button>
+  </div>
+  <div class="quick">
+   <button type="button" data-step="-5">−5</button>
+   <button type="button" data-step="5">＋5</button>
+  </div>
+  <p id="starPreview" class="preview" role="status"></p>
+  <small>累計も同じ分だけ増減します。<br>使用済みの星やシールは変わりません。</small>
   <button class="primary">星の個数を保存</button>
  </form>
  <form id="countPanel" hidden>
@@ -128,7 +137,20 @@
   <select id="animal"></select>
   <p id="placedCount"></p>
   <label for="quantity">合計枚数（貼った分を含む）</label>
-  <input id="quantity" type="number" inputmode="numeric" required max="999999">
+  <div class="stepper">
+   <button type="button" data-step="-1" aria-label="1減らす">−</button>
+   <input id="quantity" type="number" inputmode="numeric" min="0" max="999999" required>
+   <button type="button" data-step="1" aria-label="1増やす">＋</button>
+  </div>
+  <div class="quick">
+   <button type="button" data-step="-5">−5</button>
+   <button type="button" data-step="5">＋5</button>
+  </div>
+  <p id="countPreview" class="preview" role="status"></p>
+  <div id="peelWarning" hidden>
+   <p id="peelText" role="alert"></p>
+   <label><input type="checkbox" id="allowPeel">はがして枚数を減らす</label>
+  </div>
   <small>星の数は変わりません。</small>
   <button class="primary">枚数を保存</button>
  </form>

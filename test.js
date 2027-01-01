@@ -106,3 +106,28 @@ assert.equal(balanceTest.spent,15);
 assert.equal(balanceTest.stars,20);
 assert.equal(available(JSON.parse(JSON.stringify(balanceTest))),5);
 console.log('星の残高変更、入力制限、旧版からの引き継ぎ、ガチャ消費と保存を確認');
+
+const { adminProblem, stickersToRemove } = require('./math');
+for (let i=0;i<500;i++) {
+  const {text,answer} = adminProblem();
+  assert.match(text,/^[1-9] × [1-9] ＋ [1-9] ÷ [1-9] − [1-9] ＝$/);
+  const [a,b,c,d,e] = text.match(/[0-9]/g).map(Number);
+  assert.equal(c%d,0);
+  assert.equal(answer,a*b+c/d-e);
+  assert.ok(answer>0 && answer<100);
+}
+const album = {stars:40, counts:{'🐰':5,'🐱':1}, placed:[
+  {icon:'🐰',page:1}, {icon:'🐱',page:1}, {icon:'🐰',page:2}, {icon:'🐰',page:1}
+]};
+const original = album.placed.slice();
+assert.ok(setStickerCount(album,'🐰',3));
+assert.deepEqual(album.placed,original);
+assert.deepEqual(stickersToRemove(album,'🐰',1),original.slice(2));
+assert.equal(setStickerCount(album,'🐰',1),false);
+assert.deepEqual(album.placed,original);
+assert.ok(setStickerCount(album,'🐰',1,true));
+assert.deepEqual(album.placed,original.slice(0,2));
+assert.ok(setStickerCount(album,'🐰',0,true));
+assert.deepEqual(album.placed,[original[1]]);
+assert.equal(available(album),10);
+console.log('管理者問題500問、手持ち優先の減算、確認前の保護、同じ種類の新しいシールからの削減を確認');
