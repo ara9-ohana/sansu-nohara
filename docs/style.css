@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(#bcebf9,#effdf9 74%);color:#29485c;font:bold 18px "UD Digi Kyokasho N-B","Meiryo",sans-serif}
+body:before,body:after{content:"";position:fixed;z-index:-2;top:26%;left:10%;background:white;width:95px;height:46px;border-radius:50px;box-shadow:40px -21px 0 7px white,80px 0 white;opacity:.75}
+body:after{left:auto;right:15%;top:16%;transform:scale(.73)}
+.field{position:fixed;bottom:0;width:100%;height:43vh;z-index:-1}
+header,nav,#progress,.guide,.sum,#actions,#stars,#dots{display:flex;align-items:center}
+header{max-width:980px;margin:auto;padding:18px 20px;gap:6px}
+h1{font-size:clamp(18px,4vw,26px);margin:0 auto 0 0;color:#20605c;letter-spacing:.045em}
+button{border:0;background:white;color:inherit;font:inherit;border-radius:17px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px var(--shadow,#b3d6db);transition:transform .12s}
+button:enabled:hover{filter:brightness(.97);transform:translateY(-2px)}
+button:enabled:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible{outline:4px solid #714dc6}
+#restart,#help{font-size:15px;padding:9px 14px;border-radius:24px}
+main{width:min(94%,540px);margin:1vh auto;padding-bottom:34px}
+nav{gap:10px;margin-bottom:18px}
+nav button{flex:1;padding:13px 0;color:#42677b}
+nav [aria-pressed=true],#check,#again,#next{background:#10836f;color:white;--shadow:#096355}
+section{background:#fffefa;border:4px solid white;border-radius:34px;box-shadow:0 8px #d6e8df,0 18px 34px #37767822;padding:20px 30px 28px;text-align:center}
+#progress{justify-content:space-between;border-bottom:2px dashed #dae8e9;padding-bottom:10px;font-size:16px}
+#stars svg{width:32px;fill:#edf1f2;stroke:#c9d9df;stroke-width:2}
+#stars .won{fill:#ffd452;stroke:#eba12e}
+.guide{gap:8px;margin:6px 0}
+#message{font-size:17px;color:#23695f}
+#help{margin-left:auto;background:#fff1b5;color:#845316;--shadow:#efd688}
+.sum{justify-content:center;gap:.23em;font: bold clamp(40px,10vw,62px) Arial,sans-serif;margin:4px auto 24px;white-space:nowrap}
+#answer{background:#effbf9;border:3px dashed #64c5b3;border-radius:18px;min-width:1.65em;line-height:1.32;color:#087c68}
+#visual{font-size:16px;background:#fff7da;padding:13px 5px;border-radius:18px;margin:-8px 0 16px}
+#dots{justify-content:center;gap:12px;margin-bottom:8px}
+.frame{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:5px;border:2px solid #dec892;border-radius:10px}
+i{width:clamp(14px,4vw,21px);aspect-ratio:1;border-radius:50%;background:#53b6cc}
+.orange{background:#fa9242}
+.gone{background:#ebded2;color:#994121;font: bold 15px/1 Arial;display:grid;place-items:center}
+#pad{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 10px}
+#pad button{background:#ebf6ff;--shadow:#bfd8eb;font:bold 32px Arial;height:clamp(48px,7.8vh,68px)}
+#actions{gap:12px;margin-top:20px}
+#actions button,#again,#next{height:58px;font-size:20px}
+#erase{background:#edf0ef;--shadow:#ccd6d7;flex:2}
+#check{flex:4}
+#check:disabled{background:#d6eae6;color:#597571;--shadow:#bcd7d1;cursor:default}
+#again,#next{width:100%}
+[hidden]{display:none!important}
+.medal{font-size:120px;color:#ffce37;text-shadow:0 7px #efa237}
+#finish{padding:20px 0}
+@media(max-width:480px),(max-height:720px){
+ header{padding:8px 12px}section{padding:12px 12px 20px;border-radius:24px}
+ #help,#restart{font-size:13px;padding:8px 10px}
+ .guide svg{width:56px}#message,#tip{font-size:14px}
+ nav{gap:6px;font-size:16px;margin-bottom:13px}nav button{padding:10px 0}
+ #stars svg{width:25px}#pad{gap:11px 6px}
+ #actions button{font-size:17px;height:50px}.sum{margin-bottom:17px}
+}
+
+
+.symbols{position:absolute}
+#offline{text-align:center;font-size:14px;margin-top:20px;color:#214d41}
