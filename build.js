@@ -4,7 +4,7 @@ const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
 let html = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>\n' + read('style.css') + '</style>')
   .replace('<body>', '<body>\n<p id="startup" role="alert">起動しない場合は、このファイルを端末に保存し、プレビューを閉じて Chrome などのブラウザで開いてください。</p>');
-for (const file of ['math.js', 'app.js']) {
+for (const file of ['math.js', 'paper-art.js', 'app.js']) {
   const code = read(file) + (file === 'app.js' ? "\ndocument.getElementById('startup').remove();\n" : '');
   html = html.replace(`<script src="${file}"></script>`, () => '<script>\n' + code + '</script>');
 }

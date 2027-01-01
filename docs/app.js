@@ -119,23 +119,10 @@ function renderPaper() {
   const owned = ownedPapers(rewards);
   const id = rewards.backgrounds?.[page] ?? 0;
   paper.replaceChildren();
-  for (const i of owned) paper.add(new Option(papers[i][1] + ' ' + papers[i][0], i));
+  for (const i of owned) paper.add(new Option(papers[i][0], i));
   paper.value = id;
   byId('paperLabel').textContent = 'だいし ' + owned.length + ' / ' + papers.length;
-  const [,icon,accent,pattern,sky,base,ink] = papers[id];
-  sheet.dataset.pattern = pattern;
-  sheet.style.setProperty('--sky', '#' + sky);
-  sheet.style.setProperty('--base', '#' + base);
-  sheet.style.setProperty('--ink', '#' + ink);
-  const art = document.createElement('div');
-  art.className = 'art';
-  art.setAttribute('aria-hidden','true');
-  for (const mark of [icon,accent,icon,accent]) {
-    const detail = document.createElement('span');
-    detail.textContent = mark;
-    art.append(detail);
-  }
-  sheet.append(art);
+  sheet.insertAdjacentHTML('beforeend', paperArt(id));
 }
 paper.onchange = () => {
   const id = Number(paper.value);
@@ -431,14 +418,14 @@ byId('editPapers').onclick = () => {
   const owned = ownedPapers(rewards);
   const list = byId('paperList');
   list.replaceChildren();
-  papers.forEach(([name,icon], id) => {
+  papers.forEach(([name], id) => {
     const label = document.createElement('label');
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.value = id;
     box.checked = owned.includes(id);
     box.disabled = id < 3;
-    label.append(box, icon + ' ' + name);
+    label.append(box, name);
     list.append(label);
   });
   adminPanel('paperPanel');
@@ -505,7 +492,7 @@ function showRace(ticks) {
     const id = awardPaper(rewards);
     if (id !== -1) {
       saveRewards();
-      prize.textContent = papers[id][1] + ' だいし「' + papers[id][0] + '」を ゲット！';
+      prize.textContent = 'だいし「' + papers[id][0] + '」を ゲット！';
     } else {
       prize.textContent = '🎉 だいし 30しゅるい そろったよ！';
     }

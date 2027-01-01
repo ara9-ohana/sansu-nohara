@@ -14,9 +14,9 @@ write('index.html',read('index.html')
   .replace('style="position:absolute"','class="symbols"')
   .replace('</section>','<div id="offline" role="status"></div><button id="reload" hidden>アプリを再読み込み</button></section>'));
 write('style.css',read('style.css')+'\n.symbols{position:absolute}\n#offline{font-size:15px;margin-top:20px;color:#214d41}\n#reload{margin-top:14px;padding:14px;background:#087967;color:white;--shadow:#095849}\n');
-for (const name of ['app.js','math.js']) write(name,read(name));
+for (const name of ['app.js','math.js','paper-art.js']) write(name,read(name));
 write('.nojekyll','');
-const files = ['index.html','style.css','app.js','math.js','register.js','manifest.webmanifest','icons/192.png','icons/512.png'];
+const files = ['index.html','style.css','app.js','math.js','paper-art.js','register.js','manifest.webmanifest','icons/192.png','icons/512.png'];
 const template = read('sw.template.js');
 const hash = createHash('sha256').update(template);
 for (const file of files) hash.update(file).update(fs.readFileSync('docs/'+file));
