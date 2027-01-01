@@ -1,9 +1,12 @@
 const prefix = 'sansu-nohara-';
-const version = prefix + '5143677f01d293cd';
+const version = prefix + '500baf802ddde6fa';
 const urls = ["./","index.html","style.css","app.js","math.js","register.js","manifest.webmanifest","icons/192.png","icons/512.png"].map(file => new URL(file, self.registration.scope).href);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache =>
     cache.addAll(urls.map(url => new Request(url, {cache:'reload'})))));
+});
+self.addEventListener('message', event => {
+  if (event.data === 'activate') event.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

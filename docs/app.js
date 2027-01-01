@@ -45,7 +45,7 @@ function updateRewards() {
   const plays = Math.floor(stars / 5);
   const label = plays ? plays + 'かい まわせるよ' : 'あと ⭐' + (5 - stars) + 'こ';
   byId('total').textContent = stars;
-  byId('goal').textContent = label;
+  byId('album').disabled = !plays;
   byId('menuGoal').textContent = label;
   byId('balance').textContent = '⭐ ' + stars + 'こ ・ ' + label;
   byId('spin').disabled = spinning || !plays;
@@ -164,10 +164,6 @@ function winStar() {
   loadRewards();
   rewards.stars++;
   saveRewards();
-  if (rewards.stars % 5 === 0) {
-    byId('prize').hidden = false;
-    byId('prize').textContent = '⭐ 5こ あつまった！ ガチャを まわせるよ！';
-  }
 }
 
 byId('rates').textContent = tiers.map(t => t.name + ' ' + t.chance + '%').join(' ・ ');
@@ -193,7 +189,6 @@ byId('spin').onclick = async () => {
   spinning = true;
   byId('openBook').disabled = true;
   saveRewards();
-  byId('prize').hidden = true;
   const drop = byId('drop');
   drop.className = 'rolling';
   drop.innerHTML = '<div class="dispenser" aria-hidden="true"><div class="globe"></div><div class="knob"></div></div><b class="capsule">★</b>ガチャ ガチャ…';
@@ -223,7 +218,7 @@ loadRewards();
 updateRewards();
 
 let timed = false;
-let startedAt;
+let startedAt, elapsed;
 const records = {};
 window.addEventListener('storage', event => {
   if (event.key === recordKey()) {
@@ -300,14 +295,14 @@ function showRace(ticks) {
   byId('race').hidden = false;
   const finished = ticks !== undefined;
   const label = Array.from(modes).find(b => b.dataset.mode === mode).textContent;
-  byId('raceTitle').textContent = finished ? '10もん クリア！' : '10もんに ちょうせん！';
+  byId('raceTitle').textContent = finished ? '〇 せいかい！ 10もん クリア！' : '10もんに ちょうせん！';
   byId('timeResult').hidden = !finished;
   if (finished) byId('timeResult').textContent = formatTime(ticks);
   byId('go').textContent = finished ? 'もういちど！' : 'スタート！';
   byId('boardTitle').textContent = '🏆 ' + label + ' ・ 歴代 TOP 10';
   let times = records[mode] ?? readRecords();
   let rank = -1;
-  let info = 'せいかいすると つぎの もんだいに すすむよ';
+  let info = 'せいかいしたら「つぎの もんだい」を おしてね';
   if (finished) {
     const previous = times[0];
     times = topTen([...times, ticks]);
@@ -340,28 +335,36 @@ byId('go').onclick = () => {
   byId('race').hidden = true;
   byId('progress').hidden = false;
   showQuestion();
+  elapsed = 0;
   startedAt = performance.now();
 };
 
-byId('normal').onclick = () => start(mode, false);
-byId('attack').onclick = () => start(mode, true);
+byId('normal').onclick = () => choose(false);
+byId('attack').onclick = () => choose(true);
 byId('home').onclick = () => {
   byId('game').hidden = true;
   byId('menu').hidden = false;
   byId(timed ? 'attack' : 'normal').focus({preventScroll:true});
 };
 
-function start(selected = mode, attack = timed) {
+function choose(attack) {
   timed = attack;
   input = '';
   byId('menu').hidden = true;
   byId('game').hidden = false;
   byId('modeTitle').textContent = timed ? 'タイムアタック' : '通常モード';
-  byId('rewards').hidden = byId('stars').hidden = timed;
+  byId('choose').hidden = false;
+  byId('restart').hidden = byId('exercise').hidden = true;
+  modes[0].focus({preventScroll:true});
+}
+
+function start(selected = mode) {
+  mode = selected;
+  byId('choose').hidden = true;
+  byId('restart').hidden = byId('exercise').hidden = false;
+  byId('stars').hidden = timed;
   byId('race').hidden = true;
   byId('progress').hidden = false;
-  mode = selected;
-  modes.forEach(button => button.setAttribute('aria-pressed', button.dataset.mode === mode));
   if (timed) return showRace();
   questions = round(mode);
   score = 0;
@@ -369,67 +372,66 @@ function start(selected = mode, attack = timed) {
 }
 
 function progress() {
-  if (timed) {
-    byId('count').textContent = (score + 1) + ' もんめ / 10';
-    return;
-  }
-  byId('count').textContent = score === 5 ? '５もん クリア！' : `${score + (solved ? 0 : 1)} もんめ / 5`;
-  byId('stars').innerHTML = Array.from({length:5}, (_, i) =>
-    `<svg viewBox="0 0 40 40" class="${i < score ? 'won' : ''}"><use href="#star"/></svg>`).join('');
+  const number = score + (solved ? 0 : 1);
+  byId('count').textContent = score === questions.length ? '５もん クリア！' :
+    number + ' もんめ / ' + questions.length;
 }
 
 function showQuestion() {
-  byId('prize').hidden = true;
   solved = false;
   input = '';
   progress();
   byId('play').hidden = score === questions.length;
   byId('finish').hidden = score !== questions.length;
-  if (score === questions.length) return;
+  if (score === questions.length) {
+    byId('restart').hidden = true;
+    byId('again').focus({preventScroll:true});
+    return;
+  }
   const {a,b,op} = questions[score];
   byId('question').textContent = `${a} ${op} ${b} ＝`;
-  byId('message').textContent = 'こたえは いくつ？';
-  byId('visual').hidden = byId('next').hidden = true;
+  byId('visual').hidden = byId('correct').hidden = true;
+  byId('check').textContent = 'こたえあわせ';
+  byId('restart').hidden = false;
   byId('help').setAttribute('aria-expanded', false);
-  byId('actions').hidden = byId('pad').hidden = false;
+  byId('keys').hidden = false;
   byId('help').hidden = timed;
   update('');
 }
 
 function update(value) {
   input = value;
+  byId('play').classList.remove('wrong');
+  byId('message').textContent = 'こたえは いくつ？';
   byId('answer').textContent = input || '？';
   byId('check').disabled = !input;
 }
 
 function press(key) {
   if (byId('play').hidden || solved) return;
-  if (key === 'Backspace') update(input.slice(0,-1));
+  if (key === 'Backspace') update('');
   else if (/^[0-9]$/.test(key)) update(input.length === 2 || input === '0' ? key : input + key);
   else if (key === 'Enter' && input) {
     if (+input !== questions[score].answer) {
-      byId('message').textContent = 'もういちど やってみよう';
       update('');
+      byId('play').classList.add('wrong');
+      byId('message').textContent = '× おしい！ もういちど';
       return;
     }
     solved = true;
     score++;
     if (timed) {
-      if (score === questions.length) {
-        showRace(Math.round((performance.now() - startedAt) / 10));
-      } else {
-        showQuestion();
-        byId('message').textContent = 'せいかい！ そのちょうし！';
-      }
-      return;
+      elapsed += performance.now() - startedAt;
+      if (score === questions.length) return showRace(Math.round(elapsed / 10));
+    } else {
+      winStar();
     }
-    winStar();
     progress();
-    byId('message').textContent = 'せいかい！ すごいね！';
-    for (const id of ['actions','pad','help','visual']) byId(id).hidden = true;
-    byId('next').textContent = score === 5 ? 'ほしを みる →' : 'つぎへ →';
-    byId('next').hidden = false;
-    byId('next').focus({preventScroll:true});
+    byId('message').textContent = timed ? 'そのちょうし！' : 'ほしを １こ ゲット！';
+    for (const id of ['keys','help','visual']) byId(id).hidden = true;
+    byId('correct').hidden = false;
+    byId('check').textContent = score === questions.length ? 'けっかを みる →' : 'つぎの もんだい →';
+    byId('check').focus({preventScroll:true});
   }
 }
 
@@ -451,15 +453,16 @@ for (const digit of '1234567890') {
   key.onclick = () => press(digit);
   byId('pad').append(key);
 }
-modes.forEach(button => button.onclick = () => {
-  if (button.dataset.mode !== mode) start(button.dataset.mode);
-});
+modes.forEach(button => button.onclick = () => start(button.dataset.mode));
 byId('restart').onclick = byId('again').onclick = () => start();
-byId('next').onclick = showQuestion;
 byId('erase').onclick = () => press('Backspace');
-byId('check').onclick = () => press('Enter');
+byId('check').onclick = () => {
+  if (!solved) return press('Enter');
+  showQuestion();
+  if (timed) startedAt = performance.now();
+};
 document.addEventListener('keydown', event => {
-  if (byId('game').hidden || options.open || byId('machine').open || byId('play').hidden || byId('book').open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (byId('game').hidden || byId('exercise').hidden || options.open || byId('machine').open || byId('play').hidden || byId('book').open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
   if (event.key === 'Enter' && input && !solved && ![byId('album'), byId('help'), byId('settings'), byId('home'), byId('restart')].includes(event.target)) event.preventDefault();
   else if (!/^(Backspace|[0-9])$/.test(event.key)) return;
   press(event.key);

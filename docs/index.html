@@ -39,13 +39,16 @@
  <button id="normal"><span aria-hidden="true">⭐</span><span>通常モード<small>ほしを あつめて ガチャを まわそう</small></span></button>
  <button id="attack"><span aria-hidden="true">🏆</span><span>タイムアタック<small>10もんで きろくに ちょうせん</small></span></button>
  <button id="menuGacha" aria-haspopup="dialog"><span aria-hidden="true">🎁</span><span>シールガチャ<small id="menuGoal"></small></span></button>
-</section>
+<div id="offline" role="status"></div><button id="reload" hidden>アプリを再読み込み</button></section>
 <div id="game" hidden>
 <div id="toolbar"><button id="home">‹ メニュー</button><strong id="modeTitle"></strong><button id="restart">↻ はじめから</button></div>
+<section id="choose">
+<h2>どれに する？</h2>
 <nav aria-label="もんだいの しゅるい">
 <button data-mode="plus">たしざん</button><button data-mode="minus">ひきざん</button><button data-mode="mix">まぜまぜ</button>
 </nav>
-<section>
+</section>
+<section id="exercise" hidden>
 <div id="race" hidden>
  <h2 id="raceTitle"></h2>
  <div id="timeResult"></div>
@@ -55,7 +58,7 @@
  <ol id="records" aria-labelledby="boardTitle"></ol>
  <small id="unsaved" hidden>きろくは この がめんを とじるまで だよ</small>
 </div>
-<div id="progress"><span id="count"></span><div id="stars"></div></div>
+<div id="progress"><span id="count"></span><div id="stars"><svg viewBox="0 0 40 40" role="img" aria-label="ほし"><use href="#star"/></svg><span id="total"></span></div></div>
 <div id="play">
 <div class="guide">
 <svg viewBox="0 0 100 100" width="76" role="img" aria-label="うさぎ"><g id="bunny">
@@ -68,20 +71,18 @@
 <button id="help" aria-expanded="false">ヒント</button></div>
 <div class="sum"><span id="question"></span><output id="answer"></output></div>
 <div id="visual" hidden><div id="dots" aria-hidden="true"></div><div id="tip"></div></div>
-<div id="pad"></div>
-<div id="actions"><button id="erase">⌫ けす</button><button id="check">こたえあわせ</button></div>
-<div id="prize" role="status" hidden></div>
-<button id="next" hidden>つぎへ →</button>
+<div id="entry">
+ <div id="keys"><div id="pad"></div><button id="erase">⌫ けす</button></div>
+ <div id="correct" role="status" hidden>〇 せいかい！</div>
 </div>
-<div id="finish" hidden><div class="medal">★</div><h2>ぜんぶ できたね！</h2><p>ほしを ５こ あつめたよ！</p><button id="again">もういちど</button></div>
-<div id="rewards">
-<button id="album" aria-haspopup="dialog">
- <span>⭐ <span id="total"></span>こ</span>
- <span id="goal"></span>
- <span>ガチャ ›</span>
-</button>
+<button id="check">こたえあわせ</button>
+</div>
+<div id="finish" hidden>
+ <div class="medal">★</div><h2>５もん できたね！</h2><p>ほしを ５こ あつめたよ！</p>
+ <button id="again">つづける →</button>
+ <button id="album" aria-haspopup="dialog">ガチャを まわす</button>
+</div>
 <small id="temporary" hidden>ほしと シールは この がめんを とじるまで だよ</small>
-</div>
 </section>
 </div>
 <dialog id="options" aria-labelledby="settingsTitle">
@@ -133,6 +134,6 @@
  <div id="stickers"></div>
  <form method="dialog"><button autofocus>とじる</button></form>
 </dialog>
-<div id="offline" role="status"></div></main>
+</main>
 <script src="math.js"></script><script src="app.js"></script>
 </body></html>
