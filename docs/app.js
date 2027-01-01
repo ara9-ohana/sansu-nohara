@@ -2,6 +2,58 @@ const byId = id => document.getElementById(id);
 const modes = document.querySelectorAll('[data-mode]');
 let mode = 'plus', questions, score, input, solved;
 
+const starKey = 'sansu-nohara.stars';
+const perSticker = 5;
+const animals = [
+  ['🐰','うさぎ'], ['🐥','ひよこ'], ['🐱','ねこ'],
+  ['🐶','いぬ'], ['🐼','パンダ'], ['🦁','ライオン']
+];
+function savedStars() {
+  try {
+    const count = Number(localStorage.getItem(starKey));
+    return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+  } catch {
+    byId('temporary').hidden = false;
+    return 0;
+  }
+}
+let total = savedStars();
+
+function updateAlbum() {
+  const earned = Math.floor(total / perSticker);
+  byId('total').textContent = total;
+  byId('goal').textContent = 'あと ⭐' + (perSticker - total % perSticker) + 'こ';
+  byId('summary').textContent = 'ほし ' + total + 'こ ・ シール ' + earned + 'まい';
+  byId('stickers').innerHTML = animals.map(([icon, name], index) => {
+    const copies = Math.floor(earned / animals.length) + Number(index < earned % animals.length);
+    return copies
+      ? '<div><b>' + icon + '</b>' + name + (copies > 1 ? ' ×' + copies : '') + '</div>'
+      : '<div class="locked"><b>？</b>⭐' + (index + 1) * perSticker + 'こ</div>';
+  }).join('');
+}
+
+function winStar() {
+  total = Math.max(total, savedStars()) + 1;
+  try {
+    localStorage.setItem(starKey, String(total));
+  } catch {
+    byId('temporary').hidden = false;
+  }
+  updateAlbum();
+  if (total % perSticker !== 0) return;
+  const [icon, name] = animals[(total / perSticker - 1) % animals.length];
+  byId('prize').hidden = false;
+  byId('prize').innerHTML = '<b>' + icon + '</b>' + name + 'の シールを もらったよ！';
+}
+
+byId('album').onclick = () => byId('book').showModal();
+window.addEventListener('storage', event => {
+  if (event.key !== starKey) return;
+  total = Math.max(total, savedStars());
+  updateAlbum();
+});
+updateAlbum();
+
 function start(selected = mode) {
   mode = selected;
   modes.forEach(button => button.setAttribute('aria-pressed', button.dataset.mode === mode));
@@ -17,6 +69,7 @@ function progress() {
 }
 
 function showQuestion() {
+  byId('prize').hidden = true;
   solved = false;
   input = '';
   progress();
@@ -50,6 +103,7 @@ function press(key) {
     }
     solved = true;
     score++;
+    winStar();
     progress();
     byId('message').textContent = 'せいかい！ すごいね！';
     for (const id of ['actions','pad','help','visual']) byId(id).hidden = true;
@@ -85,7 +139,7 @@ byId('next').onclick = showQuestion;
 byId('erase').onclick = () => press('Backspace');
 byId('check').onclick = () => press('Enter');
 document.addEventListener('keydown', event => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (byId('book').open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
   if (event.key === 'Enter' && input && !solved && event.target !== byId('help')) event.preventDefault();
   else if (!/^(Backspace|[0-9])$/.test(event.key)) return;
   press(event.key);

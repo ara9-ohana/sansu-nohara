@@ -43,10 +43,23 @@
 <div id="visual" hidden><div id="dots" aria-hidden="true"></div><div id="tip"></div></div>
 <div id="pad"></div>
 <div id="actions"><button id="erase">⌫ けす</button><button id="check">こたえあわせ</button></div>
+<div id="prize" role="status" hidden></div>
 <button id="next" hidden>つぎへ →</button>
 </div>
 <div id="finish" hidden><div class="medal">★</div><h2>ぜんぶ できたね！</h2><p>ほしを ５こ あつめたよ！</p><button id="again">もういちど</button></div>
+<button id="album" aria-haspopup="dialog">
+ <span>⭐ <span id="total"></span>こ</span>
+ <span id="goal"></span>
+ <span>シールちょう ›</span>
+</button>
+<small id="temporary" hidden>ほしは この がめんを とじるまで だよ</small>
 </section>
+<dialog id="book" aria-labelledby="bookTitle">
+ <h2 id="bookTitle">どうぶつ シールちょう</h2>
+ <p id="summary"></p>
+ <div id="stickers"></div>
+ <form method="dialog"><button autofocus>とじる</button></form>
+</dialog>
 </main>
 <script src="math.js"></script><script src="app.js"></script>
 </body></html>

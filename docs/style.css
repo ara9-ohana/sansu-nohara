@@ -51,5 +51,23 @@ i{width:clamp(14px,4vw,21px);aspect-ratio:1;border-radius:50%;background:#53b6cc
 }
 
 
+#album{margin-top:20px;width:100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:12px;font-size:clamp(13px,3.5vw,16px);background:#fff3c9;color:#74470e;--shadow:#efd688}
+#album span:last-child{color:#096355}
+#temporary{display:block;margin-top:12px;font-size:13px}
+#book{width:min(94%,460px);border:4px solid white;border-radius:28px;padding:20px 14px 24px;background:#fffefa;color:inherit;text-align:center}
+#book::backdrop{background:#183b5066}
+#book h2{font-size:clamp(18px,5vw,24px);margin:0;color:#096355}
+#book p{font-size:15px}
+#stickers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+#stickers div{padding:10px 0;background:#fff3c9;border-radius:18px;font-size:14px;color:#74470e}
+#stickers .locked{background:#eef4f7;color:#516c7e}
+#stickers b,#prize b{display:block;font-size:clamp(38px,11vw,56px);line-height:1.3}
+#book button{background:#10836f;color:white;--shadow:#096355;padding:11px 42px}
+#prize{background:#fff3c9;color:#74470e;border-radius:20px;padding:12px 4px;margin-bottom:18px;font-size:clamp(15px,4vw,19px)}
+@media(prefers-reduced-motion:no-preference){
+ #prize b{animation:pop .45s ease-out}
+ @keyframes pop{from{transform:scale(.4) rotate(-15deg)}70%{transform:scale(1.15)}}
+}
+
 .symbols{position:absolute}
 #offline{text-align:center;font-size:14px;margin-top:20px;color:#214d41}
