@@ -153,7 +153,7 @@ function renderSheet() {
     const key = document.createElement('button');
     key.setAttribute('aria-label',name + ' のこり ' + n + 'まい');
     key.setAttribute('aria-pressed',selected === icon);
-    key.textContent = icon + ' ×' + n;
+    key.textContent = icon + ' ' + n;
     key.onclick = () => {
       selected = selected === icon ? '' : icon;
       renderSheet();
