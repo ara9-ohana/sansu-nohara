@@ -61,11 +61,10 @@ i{width:clamp(14px,4vw,21px);aspect-ratio:1;border-radius:50%;background:#53b6cc
 #stickers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
 #stickers div{padding:10px 0;background:#fff3c9;border-radius:18px;font-size:14px;color:#74470e}
 #stickers .locked{background:#eef4f7;color:#516c7e}
-#stickers b,#prize b{display:block;font-size:clamp(38px,11vw,56px);line-height:1.3}
+#stickers b{display:block;font-size:clamp(38px,11vw,56px);line-height:1.3}
 #book button{background:#10836f;color:white;--shadow:#096355;padding:11px 42px}
 #prize{background:#fff3c9;color:#74470e;border-radius:20px;padding:12px 4px;margin-bottom:18px;font-size:clamp(15px,4vw,19px)}
 @media(prefers-reduced-motion:no-preference){
- #prize b{animation:pop .45s ease-out}
  @keyframes pop{from{transform:scale(.4) rotate(-15deg)}70%{transform:scale(1.15)}}
 }
 
@@ -101,3 +100,26 @@ i{width:clamp(14px,4vw,21px);aspect-ratio:1;border-radius:50%;background:#53b6cc
 #confirmClear{background:#b33628;color:white;--shadow:#882a20}
 #closeSettings{margin-top:16px;background:#10836f;color:white;--shadow:#096355}
 #notice:empty{display:none}
+
+#menu #menuGacha{margin-top:20px;background:#fff1b5;--shadow:#efd688;color:#794616;padding-block:12px}
+#menu #menuGacha span:first-child{font-size:30px}
+#myStickers{background:#fff1b5;color:#704612;--shadow:#efd688;margin-bottom:18px}
+#machine{width:min(94%,420px);border:4px solid white;border-radius:28px;background:#fffefa;color:#29485c;padding:20px 16px 26px;text-align:center}
+#machine::backdrop{background:#183b5066}
+#machine h2{margin:0 0 14px;color:#096355}
+#drop{display:grid;place-items:center;align-content:center;min-height:178px;border-radius:22px;background:#fff3c9;color:#74470e;gap:4px}
+#drop b{font-size:70px;line-height:1.35}
+#drop .capsule{border-radius:50%;background:linear-gradient(#ee7756 47%,#ad432b 47% 53%,#fff 53%);border:4px solid #ad432b;color:#ffd452;text-shadow:0 3px #ad432b;width:98px;margin-bottom:10px}
+#machine button{padding:13px 4px;font-size:16px}
+#machine form{display:flex;gap:12px}
+#machine form button{flex:1;background:#e4f6f1;color:#096355}
+#machine #spin{width:100%;background:#087967;color:white;--shadow:#095849;font-size:20px}
+#machine #spin:disabled{background:#d6eae6;color:#47645f;--shadow:#bcd7d1;cursor:default}
+#rates{font-size:13px;margin:18px 0;line-height:1.8}
+#noSave{display:block;margin-bottom:14px}
+#stickers h3{grid-column:1/-1;margin:10px 0 0;font-size:17px}
+#stickers small{display:block;margin-top:4px;font-size:14px}
+#stickers .tier1,#drop.tier1{background:#d9f2ff;color:#185687}
+#stickers .tier2,#drop.tier2{background:linear-gradient(120deg,#ffe4a7,#ffdcec,#e1d9ff);color:#702d70}
+#book form{position:sticky;bottom:-24px;padding:10px 0 16px;background:#fffefa}
+@media(prefers-reduced-motion:no-preference){#drop b{animation:pop .45s ease-out}}

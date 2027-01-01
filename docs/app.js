@@ -2,57 +2,110 @@ const byId = id => document.getElementById(id);
 const modes = document.querySelectorAll('[data-mode]');
 let mode = 'plus', questions, score, input, solved;
 
-const starKey = 'sansu-nohara.stars';
-const perSticker = 5;
-const animals = [
-  ['🐰','うさぎ'], ['🐥','ひよこ'], ['🐱','ねこ'],
-  ['🐶','いぬ'], ['🐼','パンダ'], ['🦁','ライオン']
-];
-function savedStars() {
+const rewardKey = 'sansu-nohara.rewards.v1';
+let rewards;
+let temporary = false;
+function offlineRewards() {
+  temporary = true;
+  byId('temporary').hidden = byId('noSave').hidden = false;
+}
+function loadRewards() {
+  if (temporary) return;
   try {
-    const count = Number(localStorage.getItem(starKey));
-    return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+    const data = localStorage.getItem(rewardKey);
+    if (data === null) {
+      const old = Number(localStorage.getItem('sansu-nohara.stars'));
+      rewards = migrateStars(Number.isSafeInteger(old) && old >= 0 ? old : 0);
+      return;
+    }
+    const state = JSON.parse(data);
+    if (!Number.isSafeInteger(state.stars) || !state.counts ||
+        !Object.values(state.counts).every(n => Number.isSafeInteger(n) && n >= 0) ||
+        available(state) < 0) throw Error('Invalid rewards');
+    rewards = state;
   } catch {
-    byId('temporary').hidden = false;
-    return 0;
+    rewards ??= migrateStars(0);
+    offlineRewards();
   }
 }
-let total = savedStars();
 
-function updateAlbum() {
-  const earned = Math.floor(total / perSticker);
-  byId('total').textContent = total;
-  byId('goal').textContent = 'あと ⭐' + (perSticker - total % perSticker) + 'こ';
-  byId('summary').textContent = 'ほし ' + total + 'こ ・ シール ' + earned + 'まい';
-  byId('stickers').innerHTML = animals.map(([icon, name], index) => {
-    const copies = Math.floor(earned / animals.length) + Number(index < earned % animals.length);
-    return copies
-      ? '<div><b>' + icon + '</b>' + name + (copies > 1 ? ' ×' + copies : '') + '</div>'
-      : '<div class="locked"><b>？</b>⭐' + (index + 1) * perSticker + 'こ</div>';
-  }).join('');
+function saveRewards() {
+  if (!temporary) {
+    try {
+      localStorage.setItem(rewardKey, JSON.stringify(rewards));
+    } catch {
+      offlineRewards();
+    }
+  }
+  updateRewards();
+}
+
+function updateRewards() {
+  const stars = available(rewards);
+  const plays = Math.floor(stars / 5);
+  const label = plays ? plays + 'かい まわせるよ' : 'あと ⭐' + (5 - stars) + 'こ';
+  byId('total').textContent = stars;
+  byId('goal').textContent = label;
+  byId('menuGoal').textContent = label;
+  byId('balance').textContent = '⭐ ' + stars + 'こ ・ ' + label;
+  byId('spin').disabled = !plays;
+  if (byId('book').open) renderBook();
+}
+
+function renderBook() {
+  const counts = Object.values(rewards.counts);
+  byId('summary').textContent = counts.filter(Boolean).length + ' / 30しゅるい ・ ' +
+    counts.reduce((a,b) => a+b,0) + 'まい ・ ほし ぜんぶで ' + rewards.stars + 'こ';
+  byId('stickers').innerHTML = tiers.map((tier,index) =>
+    '<h3>' + tier.name + '</h3>' + tier.items.map(([icon,name]) => {
+      const n = rewards.counts[icon] || 0;
+      return '<div class="' + (n ? 'tier' + index : 'locked') + '"><b>' +
+        (n ? icon : '？') + '</b>' + name + '<small>' + n + 'まい</small></div>';
+    }).join('')).join('');
 }
 
 function winStar() {
-  total = Math.max(total, savedStars()) + 1;
-  try {
-    localStorage.setItem(starKey, String(total));
-  } catch {
-    byId('temporary').hidden = false;
+  loadRewards();
+  rewards.stars++;
+  saveRewards();
+  if (rewards.stars % 5 === 0) {
+    byId('prize').hidden = false;
+    byId('prize').textContent = '⭐ 5こ あつまった！ ガチャを まわせるよ！';
   }
-  updateAlbum();
-  if (total % perSticker !== 0) return;
-  const [icon, name] = animals[(total / perSticker - 1) % animals.length];
-  byId('prize').hidden = false;
-  byId('prize').innerHTML = '<b>' + icon + '</b>' + name + 'の シールを もらったよ！';
 }
 
-byId('album').onclick = () => byId('book').showModal();
+byId('rates').textContent = tiers.map(t => t.name + ' ' + t.chance + '%').join(' ・ ');
+byId('album').onclick = byId('menuGacha').onclick = () => {
+  loadRewards();
+  updateRewards();
+  byId('drop').innerHTML = '<b class="capsule">★</b>ほし 5こで 1かい！';
+  byId('drop').className = '';
+  byId('machine').showModal();
+};
+byId('spin').onclick = () => {
+  loadRewards();
+  const result = drawSticker(rewards);
+  if (!result) return updateRewards();
+  saveRewards();
+  byId('prize').hidden = true;
+  const {tier,icon,name,count} = result;
+  byId('drop').className = 'tier' + tiers.indexOf(tier);
+  byId('drop').innerHTML = tier.name + '<b>' + icon + '</b>' + name +
+    (count === 1 ? ' ・ はじめて！' : ' ・ ' + count + 'まいめ！');
+};
+byId('openBook').onclick = byId('myStickers').onclick = () => {
+  renderBook();
+  byId('book').showModal();
+  byId('book').scrollTop = 0;
+};
 window.addEventListener('storage', event => {
-  if (event.key !== starKey) return;
-  total = Math.max(total, savedStars());
-  updateAlbum();
+  if (event.key === rewardKey || event.key === null) {
+    loadRewards();
+    updateRewards();
+  }
 });
-updateAlbum();
+loadRewards();
+updateRewards();
 
 let timed = false;
 let startedAt;
@@ -70,6 +123,7 @@ const recordKey = (kind = mode) => 'sansu-nohara.time10.' + kind;
 const options = byId('options');
 const scope = byId('scope');
 byId('settings').onclick = () => {
+  byId('myStickers').hidden = false;
   byId('clearMenu').hidden = false;
   byId('clearPanel').hidden = true;
   byId('notice').textContent = '';
@@ -78,6 +132,7 @@ byId('settings').onclick = () => {
 };
 byId('closeSettings').onclick = () => options.close();
 byId('clearMenu').onclick = () => {
+  byId('myStickers').hidden = true;
   byId('clearMenu').hidden = true;
   byId('clearPanel').hidden = false;
   byId('closeSettings').textContent = 'キャンセル';
@@ -273,8 +328,8 @@ byId('next').onclick = showQuestion;
 byId('erase').onclick = () => press('Backspace');
 byId('check').onclick = () => press('Enter');
 document.addEventListener('keydown', event => {
-  if (byId('game').hidden || options.open || byId('play').hidden || byId('book').open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-  if (event.key === 'Enter' && input && !solved && ![byId('help'), byId('settings'), byId('home'), byId('restart')].includes(event.target)) event.preventDefault();
+  if (byId('game').hidden || options.open || byId('machine').open || byId('play').hidden || byId('book').open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (event.key === 'Enter' && input && !solved && ![byId('album'), byId('help'), byId('settings'), byId('home'), byId('restart')].includes(event.target)) event.preventDefault();
   else if (!/^(Backspace|[0-9])$/.test(event.key)) return;
   press(event.key);
 });

@@ -30,8 +30,9 @@
 <section id="menu" aria-label="メインメニュー">
  <svg viewBox="0 0 100 100" width="98" aria-hidden="true"><use href="#bunny"/></svg>
  <h2>どっちで あそぶ？</h2>
- <button id="normal"><span aria-hidden="true">⭐</span><span>通常モード<small>5もんずつ シールを あつめよう</small></span></button>
+ <button id="normal"><span aria-hidden="true">⭐</span><span>通常モード<small>ほしを あつめて ガチャを まわそう</small></span></button>
  <button id="attack"><span aria-hidden="true">🏆</span><span>タイムアタック<small>10もんで きろくに ちょうせん</small></span></button>
+ <button id="menuGacha" aria-haspopup="dialog"><span aria-hidden="true">🎁</span><span>シールガチャ<small id="menuGoal"></small></span></button>
 </section>
 <div id="game" hidden>
 <div id="toolbar"><button id="home">‹ メニュー</button><strong id="modeTitle"></strong><button id="restart">↻ はじめから</button></div>
@@ -71,14 +72,15 @@
 <button id="album" aria-haspopup="dialog">
  <span>⭐ <span id="total"></span>こ</span>
  <span id="goal"></span>
- <span>シールちょう ›</span>
+ <span>ガチャ ›</span>
 </button>
-<small id="temporary" hidden>ほしは この がめんを とじるまで だよ</small>
+<small id="temporary" hidden>ほしと シールは この がめんを とじるまで だよ</small>
 </div>
 </section>
 </div>
 <dialog id="options" aria-labelledby="settingsTitle">
  <h2 id="settingsTitle">設定</h2>
+ <button id="myStickers" aria-haspopup="dialog">シールちょう ・ もっている枚数 ›</button>
  <button id="clearMenu">タイムアタックの歴代記録を消す ›</button>
  <div id="clearPanel" hidden>
   <label for="scope">消す記録を選んでください</label>
@@ -92,8 +94,17 @@
  <p id="notice" role="status"></p>
  <button id="closeSettings" autofocus>とじる</button>
 </dialog>
+<dialog id="machine" aria-labelledby="machineTitle">
+ <h2 id="machineTitle">シールガチャ</h2>
+ <div id="drop" role="status"></div>
+ <p id="balance"></p>
+ <button id="spin">⭐ 5こで まわす</button>
+ <p id="rates"></p>
+ <small id="noSave" hidden>この がめんを とじると きろくが きえるよ</small>
+ <form method="dialog"><button type="button" id="openBook">シールちょう</button><button autofocus>とじる</button></form>
+</dialog>
 <dialog id="book" aria-labelledby="bookTitle">
- <h2 id="bookTitle">どうぶつ シールちょう</h2>
+ <h2 id="bookTitle">シールちょう</h2>
  <p id="summary"></p>
  <div id="stickers"></div>
  <form method="dialog"><button autofocus>とじる</button></form>
