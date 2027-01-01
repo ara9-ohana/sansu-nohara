@@ -281,7 +281,9 @@ function adminPanel(id, message = '') {
   for (const panel of ['challenge','adminTools','starPanel','countPanel','paperPanel','clearPanel']) {
     byId(panel).hidden = panel !== id;
   }
-  byId('cancelClear').hidden = id === 'challenge' || id === 'adminTools';
+  const editing = id !== 'challenge' && id !== 'adminTools';
+  byId('cancelClear').hidden = !editing;
+  byId('closeAdmin').hidden = editing;
   notice.textContent = message;
   admin.scrollTop = 0;
 }
