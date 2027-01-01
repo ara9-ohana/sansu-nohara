@@ -55,7 +55,7 @@ window.addEventListener('storage', event => {
 updateAlbum();
 
 let timed = false;
-let startedAt, frame;
+let startedAt;
 const records = {};
 window.addEventListener('storage', event => {
   if (event.key === recordKey()) {
@@ -65,7 +65,43 @@ window.addEventListener('storage', event => {
     delete records[event.key.split('.').pop()];
   }
 });
-const recordKey = () => 'sansu-nohara.time10.' + mode;
+const recordKey = (kind = mode) => 'sansu-nohara.time10.' + kind;
+
+const options = byId('options');
+const scope = byId('scope');
+byId('settings').onclick = () => {
+  byId('clearMenu').hidden = false;
+  byId('clearPanel').hidden = true;
+  byId('notice').textContent = '';
+  byId('closeSettings').textContent = 'とじる';
+  options.showModal();
+};
+byId('closeSettings').onclick = () => options.close();
+byId('clearMenu').onclick = () => {
+  byId('clearMenu').hidden = true;
+  byId('clearPanel').hidden = false;
+  byId('closeSettings').textContent = 'キャンセル';
+  scope.value = mode;
+  scope.focus();
+};
+byId('confirmClear').onclick = () => {
+  const kinds = scope.value === 'all' ? Array.from(modes, b => b.dataset.mode) : [scope.value];
+  let failed = false;
+  for (const kind of kinds) {
+    delete records[kind];
+    try {
+      localStorage.removeItem(recordKey(kind));
+    } catch {
+      failed = true;
+    }
+  }
+  if (kinds.includes(mode) && !byId('game').hidden && !byId('race').hidden) showRace();
+  byId('notice').textContent = failed ? '端末の記録を消せませんでした。'
+    : scope.selectedOptions[0].textContent + 'の記録を消しました。';
+  byId('clearPanel').hidden = true;
+  byId('closeSettings').textContent = 'とじる';
+  byId('closeSettings').focus();
+};
 
 function readRecords() {
   try {
@@ -78,13 +114,13 @@ function readRecords() {
 }
 
 function showRace(ticks) {
-  cancelAnimationFrame(frame);
   byId('progress').hidden = byId('play').hidden = byId('finish').hidden = true;
   byId('race').hidden = false;
   const finished = ticks !== undefined;
   const label = Array.from(modes).find(b => b.dataset.mode === mode).textContent;
   byId('raceTitle').textContent = finished ? '10もん クリア！' : '10もんに ちょうせん！';
-  byId('timeResult').textContent = formatTime(ticks ?? 0);
+  byId('timeResult').hidden = !finished;
+  if (finished) byId('timeResult').textContent = formatTime(ticks);
   byId('go').textContent = finished ? 'もういちど！' : 'スタート！';
   byId('boardTitle').textContent = '🏆 ' + label + ' ・ 歴代 TOP 10';
   let times = records[mode] ?? readRecords();
@@ -112,11 +148,6 @@ function showRace(ticks) {
     : '<li>まだ きろくが ないよ</li>';
 }
 
-function tick() {
-  byId('timer').textContent = formatTime(Math.floor((performance.now() - startedAt) / 10));
-  frame = requestAnimationFrame(tick);
-}
-
 byId('go').onclick = () => {
   questions = round(mode, 10);
   score = 0;
@@ -124,20 +155,23 @@ byId('go').onclick = () => {
   byId('progress').hidden = false;
   showQuestion();
   startedAt = performance.now();
-  tick();
 };
 
-byId('normal').onclick = () => { if (timed) start(mode, false); };
-byId('attack').onclick = () => { if (!timed) start(mode, true); };
+byId('normal').onclick = () => start(mode, false);
+byId('attack').onclick = () => start(mode, true);
+byId('home').onclick = () => {
+  byId('game').hidden = true;
+  byId('menu').hidden = false;
+  byId(timed ? 'attack' : 'normal').focus({preventScroll:true});
+};
 
 function start(selected = mode, attack = timed) {
-  cancelAnimationFrame(frame);
   timed = attack;
   input = '';
-  byId('normal').setAttribute('aria-pressed', !timed);
-  byId('attack').setAttribute('aria-pressed', timed);
+  byId('menu').hidden = true;
+  byId('game').hidden = false;
+  byId('modeTitle').textContent = timed ? 'タイムアタック' : '通常モード';
   byId('rewards').hidden = byId('stars').hidden = timed;
-  byId('timer').hidden = !timed;
   byId('race').hidden = true;
   byId('progress').hidden = false;
   mode = selected;
@@ -239,9 +273,8 @@ byId('next').onclick = showQuestion;
 byId('erase').onclick = () => press('Backspace');
 byId('check').onclick = () => press('Enter');
 document.addEventListener('keydown', event => {
-  if (byId('play').hidden || byId('book').open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-  if (event.key === 'Enter' && input && !solved && event.target !== byId('help')) event.preventDefault();
+  if (byId('game').hidden || options.open || byId('play').hidden || byId('book').open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  if (event.key === 'Enter' && input && !solved && ![byId('help'), byId('settings'), byId('home'), byId('restart')].includes(event.target)) event.preventDefault();
   else if (!/^(Backspace|[0-9])$/.test(event.key)) return;
   press(event.key);
 });
-start();

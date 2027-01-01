@@ -21,12 +21,20 @@
 <header>
 <svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><path d="M19 16Q7 -3 18 2L22 10Q30 -6 33 3L28 11Q46 7 37 15L25 19" fill="#46af82"/><path d="M3 38Q6 3 23 13Q40 24 7 42Q2 44 3 38" fill="#ff954c"/><path d="M10 20l6 4m-10 5 5 3" stroke="#ea693e" stroke-width="3" stroke-linecap="round"/></svg>
 <h1>さんすうのはら</h1>
-<button id="restart">↻ はじめから</button>
+<button id="settings" aria-label="設定" aria-haspopup="dialog">
+ <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+ <path d="M10 2h4l.6 2.7 2.3 1.4 2.7-.8 2 3.4-2.1 2v2.6l2.1 2-2 3.4-2.7-.8-2.3 1.4L14 22h-4l-.6-2.7-2.3-1.4-2.7.8-2-3.4 2.1-2v-2.6l-2.1-2 2-3.4 2.7.8 2.3-1.4Z"/><circle cx="12" cy="12" r="3.5"/></svg>
+</button>
 </header>
 <main>
-<nav id="types" aria-label="あそびかた">
-<button id="normal">通常モード</button><button id="attack">タイムアタック</button>
-</nav>
+<section id="menu" aria-label="メインメニュー">
+ <svg viewBox="0 0 100 100" width="98" aria-hidden="true"><use href="#bunny"/></svg>
+ <h2>どっちで あそぶ？</h2>
+ <button id="normal"><span aria-hidden="true">⭐</span><span>通常モード<small>5もんずつ シールを あつめよう</small></span></button>
+ <button id="attack"><span aria-hidden="true">🏆</span><span>タイムアタック<small>10もんで きろくに ちょうせん</small></span></button>
+</section>
+<div id="game" hidden>
+<div id="toolbar"><button id="home">‹ メニュー</button><strong id="modeTitle"></strong><button id="restart">↻ はじめから</button></div>
 <nav aria-label="もんだいの しゅるい">
 <button data-mode="plus">たしざん</button><button data-mode="minus">ひきざん</button><button data-mode="mix">まぜまぜ</button>
 </nav>
@@ -40,15 +48,15 @@
  <ol id="records" aria-labelledby="boardTitle"></ol>
  <small id="unsaved" hidden>きろくは この がめんを とじるまで だよ</small>
 </div>
-<div id="progress"><span id="count"></span><div id="stars"></div><span id="timer" role="timer" hidden></span></div>
+<div id="progress"><span id="count"></span><div id="stars"></div></div>
 <div id="play">
 <div class="guide">
-<svg viewBox="0 0 100 100" width="76" role="img" aria-label="うさぎ">
+<svg viewBox="0 0 100 100" width="76" role="img" aria-label="うさぎ"><g id="bunny">
 <path d="M23 41C2 -6 39 -13 43 37H56C58 -12 98 -6 76 41C117 107 -17 107 23 41Z" fill="#fffaf2" stroke="#775442" stroke-width="4"/>
 <path d="M31 34L26 17M68 34L74 17" stroke="#ffb4a9" stroke-width="8" stroke-linecap="round"/>
 <path d="M26 70h6m36 0h6" stroke="#ffb4a9" stroke-width="9" stroke-linecap="round"/>
 <path d="M34 57v4m32 -4v4" stroke="#563a31" stroke-width="6" stroke-linecap="round"/>
-<path d="M42 67q4 7 8 0q4 7 8 0" fill="none" stroke="#563a31" stroke-width="3" stroke-linecap="round"/></svg>
+<path d="M42 67q4 7 8 0q4 7 8 0" fill="none" stroke="#563a31" stroke-width="3" stroke-linecap="round"/></g></svg>
 <span id="message" role="status"></span>
 <button id="help" aria-expanded="false">ヒント</button></div>
 <div class="sum"><span id="question"></span><output id="answer"></output></div>
@@ -68,6 +76,22 @@
 <small id="temporary" hidden>ほしは この がめんを とじるまで だよ</small>
 </div>
 </section>
+</div>
+<dialog id="options" aria-labelledby="settingsTitle">
+ <h2 id="settingsTitle">設定</h2>
+ <button id="clearMenu">タイムアタックの歴代記録を消す ›</button>
+ <div id="clearPanel" hidden>
+  <label for="scope">消す記録を選んでください</label>
+  <select id="scope">
+   <option value="plus">たしざん</option><option value="minus">ひきざん</option>
+   <option value="mix">まぜまぜ</option><option value="all">すべての種類</option>
+  </select>
+  <p>消した記録は元に戻せません。<br>星とシールは残ります。</p>
+  <button id="confirmClear">記録を消す</button>
+ </div>
+ <p id="notice" role="status"></p>
+ <button id="closeSettings" autofocus>とじる</button>
+</dialog>
 <dialog id="book" aria-labelledby="bookTitle">
  <h2 id="bookTitle">どうぶつ シールちょう</h2>
  <p id="summary"></p>
