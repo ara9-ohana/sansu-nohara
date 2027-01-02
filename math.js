@@ -66,10 +66,18 @@ const tiers = [
     ['🦄','ユニコーン'], ['🐲','ドラゴン'], ['🦖','きょうりゅう']
   ]}
 ];
+
+const gachaCost = 10;
+const legacyCost = 5; // 消費数を保存していなかった旧版の交換分だけに使用する。
+
+function starsPerAnswer(level) {
+  return level === 2 ? 2 : 1;
+}
+
 // 保存済みの枚数はアイコンをキーにして、表示順に依存させない。
 function migrateStars(stars) {
   const counts = {};
-  const earned = Math.floor(stars / 5);
+  const earned = Math.floor(stars / legacyCost);
   tiers[0].items.slice(0,6).forEach(([icon], i) => {
     counts[icon] = Math.floor(earned / 6) + Number(i < earned % 6);
   });
@@ -78,7 +86,7 @@ function migrateStars(stars) {
 
 // 旧版は全シールがガチャ由来。管理者による増減は消費した星に含めない。
 function spentStars(state) {
-  return state.spent ?? 5 * Object.values(state.counts).reduce((a,b) => a + b, 0);
+  return state.spent ?? legacyCost * Object.values(state.counts).reduce((a,b) => a + b, 0);
 }
 
 function available(state) {
@@ -175,14 +183,14 @@ function awardPaper(state) {
 }
 
 function drawSticker(state, random = Math.random) {
-  if (available(state) < 5) return null;
+  if (available(state) < gachaCost) return null;
   let roll = random() * 100;
   const tier = tiers.find(t => (roll -= t.chance) < 0);
   const [icon, name] = tier.items[Math.floor(random() * tier.items.length)];
   const count = (state.counts[icon] || 0) + 1;
-  state.spent = spentStars(state) + 5;
+  state.spent = spentStars(state) + gachaCost;
   state.counts[icon] = count;
   return {tier, icon, name, count};
 }
 
-if (typeof module !== 'undefined') module.exports = { adminProblem, stickersToRemove, pool, questionDeck, round, hint, formatTime, topTen, tiers, migrateStars, available, drawSticker, setStarBalance, setStickerCount, papers, ownedPapers, setPapers, awardPaper };
+if (typeof module !== 'undefined') module.exports = { starsPerAnswer, adminProblem, stickersToRemove, pool, questionDeck, round, hint, formatTime, topTen, tiers, migrateStars, available, drawSticker, setStarBalance, setStickerCount, papers, ownedPapers, setPapers, awardPaper };

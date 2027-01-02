@@ -42,10 +42,11 @@ function saveRewards() {
 
 function updateRewards() {
   const stars = available(rewards);
-  const plays = Math.floor(stars / 5);
-  const label = plays ? plays + 'かい まわせるよ' : 'あと ⭐' + (5 - stars) + 'こ';
+  const plays = Math.floor(stars / gachaCost);
+  const label = plays ? plays + 'かい まわせるよ' : 'あと ⭐' + (gachaCost - stars) + 'こ';
   byId('total').textContent = stars;
   byId('album').disabled = !plays;
+  byId('album').textContent = plays ? 'ガチャを まわす' : 'ガチャまで ' + label;
   byId('menuGoal').textContent = label;
   byId('balance').textContent = '⭐ ' + stars + 'こ ・ ' + label;
   byId('spin').disabled = spinning || !plays;
@@ -180,18 +181,19 @@ function renderBook() {
     }).join('')).join('');
 }
 
-function winStar() {
+function winStars(amount) {
   loadRewards();
-  rewards.stars++;
+  rewards.stars += amount;
   saveRewards();
 }
 
+byId('spin').textContent = '⭐ ' + gachaCost + 'こで まわす';
 byId('rates').textContent = tiers.map(t => t.name + ' ' + t.chance + '%').join(' ・ ');
 byId('album').onclick = byId('menuGacha').onclick = () => {
   loadRewards();
   updateRewards();
   if (spinning) return byId('machine').showModal();
-  byId('drop').innerHTML = '<b class="capsule">★</b>ほし 5こで 1かい！';
+  byId('drop').innerHTML = '<b class="capsule">★</b>ほし ' + gachaCost + 'こで 1かい！';
   byId('drop').className = '';
   byId('machine').showModal();
 };
@@ -244,7 +246,8 @@ const levels = document.querySelectorAll('#levels input');
 let level = 2;
 function selectLevel() {
   level = Number(document.querySelector('#levels input:checked').value);
-  byId('levelInfo').textContent = 'くりあがり・くりさがり ' + (level === 1 ? 'なし' : 'あり');
+  byId('levelInfo').textContent = 'くりあがり・くりさがり ' + (level === 1 ? 'なし' : 'あり') +
+    (timed ? '' : '　1もんで ⭐' + starsPerAnswer(level) + 'こ');
 }
 levels.forEach(input => input.onchange = selectLevel);
 selectLevel();
@@ -360,7 +363,7 @@ function editNumber(field, preview) {
 function previewStars() {
   const next = starBalance.valueAsNumber;
   byId('starPreview').textContent = starBalance.validity.valid
-    ? available(rewards) + ' 個 → ' + next + ' 個（ガチャ ' + Math.floor(next / 5) + ' 回）'
+    ? available(rewards) + ' 個 → ' + next + ' 個（ガチャ ' + Math.floor(next / gachaCost) + ' 回）'
     : '0〜999999 の整数を入力してください。';
 }
 function previewCount() {
@@ -608,7 +611,7 @@ function showQuestion() {
     byId('finishTitle').textContent = deck.remaining
       ? score + 'もん できたね！'
       : 'ぜんぶで ' + deck.total + 'もん クリア！';
-    byId('finishStars').textContent = 'ほしを ' + score + 'こ あつめたよ！';
+    byId('finishStars').textContent = 'ほしを ' + score * starsPerAnswer(level) + 'こ あつめたよ！';
     byId('again').textContent = deck.remaining ? 'つづける →' : 'メニューへ →';
     byId('again').focus({preventScroll:true});
     return;
@@ -645,13 +648,15 @@ function press(key) {
     solved = true;
     score++;
     if (timed) {
+      byId('message').textContent = 'そのちょうし！';
       elapsed += performance.now() - startedAt;
       if (score === questions.length) return showRace(Math.round(elapsed / 10));
     } else {
-      winStar();
+      const earned = starsPerAnswer(level);
+      winStars(earned);
+      byId('message').textContent = 'ほしを ' + earned + 'こ ゲット！';
     }
     progress();
-    byId('message').textContent = timed ? 'そのちょうし！' : 'ほしを １こ ゲット！';
     for (const id of ['keys','help','visual']) byId(id).hidden = true;
     byId('correct').hidden = false;
     byId('check').textContent = score === questions.length ? 'けっかを みる →' : 'つぎの もんだい →';
