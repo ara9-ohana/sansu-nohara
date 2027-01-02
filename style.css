@@ -2,7 +2,12 @@
 body{margin:0;min-height:100vh;background:linear-gradient(#bcebf9,#effdf9 74%);color:#29485c;font:bold 18px "UD Digi Kyokasho N-B","Meiryo",sans-serif}
 body:before,body:after{content:"";position:fixed;z-index:-2;top:26%;left:10%;background:white;width:95px;height:46px;border-radius:50px;box-shadow:40px -21px 0 7px white,80px 0 white;opacity:.75}
 body:after{left:auto;right:15%;top:16%;transform:scale(.73)}
-.field{position:fixed;bottom:0;width:100%;height:43vh;z-index:-1}
+.field{position:fixed;inset:auto 0 0;width:100%;height:auto;z-index:-1;pointer-events:none}
+.field.portrait{display:none}
+@media(max-aspect-ratio:1/1){
+ .field.wide{display:none}
+ .field.portrait{display:block}
+}
 header,#progress,.guide,.sum,#stars,#dots{display:flex;align-items:center}
 header{max-width:980px;margin:auto;padding:18px 20px;gap:6px}
 h1{font-size:clamp(18px,4vw,26px);margin:0 auto 0 0;color:#20605c;letter-spacing:.045em}
@@ -107,6 +112,13 @@ i{width:clamp(14px,4vw,21px);aspect-ratio:1;border-radius:50%;background:#53b6cc
 
 #menu #menuGacha{margin-top:20px;background:#fff1b5;--shadow:#efd688;color:#794616;padding-block:12px}
 #menu #menuGacha span:first-child{font-size:30px}
+@media(max-width:540px) and (max-height:790px){
+ #menu{margin-top:12px;padding:12px 12px 20px}
+ #menu>svg{width:clamp(52px,10vh,80px)}
+ #menu h2{margin-bottom:14px}
+ #menu :is(#normal,#attack,#menuGacha){padding:12px 10px}
+ #menu :is(#attack,#menuGacha){margin-top:14px}
+}
 #myStickers{background:#fff1b5;color:#704612;--shadow:#efd688;margin-bottom:18px}
 #machine{width:min(94%,420px);border:4px solid white;border-radius:28px;background:#fffefa;color:#29485c;padding:20px 16px 26px;text-align:center}
 #machine::backdrop{background:#183b5066}
