@@ -240,21 +240,41 @@ updateRewards();
 let timed = false;
 let startedAt, elapsed;
 const records = {};
+const levels = document.querySelectorAll('#levels input');
+let level = 2;
+function selectLevel() {
+  level = Number(document.querySelector('#levels input:checked').value);
+  byId('levelInfo').textContent = 'くりあがり・くりさがり ' + (level === 1 ? 'なし' : 'あり');
+}
+levels.forEach(input => input.onchange = selectLevel);
+selectLevel();
+
+// 従来の記録はレベル2のキーをそのまま使う。
+const recordKind = (kind = mode, difficulty = level) => difficulty === 1 ? 'easy-' + kind : kind;
 window.addEventListener('storage', event => {
   if (event.key === recordKey()) {
-    delete records[mode];
+    delete records[recordKind()];
     if (!byId('race').hidden) showRace();
   } else if (event.key?.startsWith('sansu-nohara.time10.')) {
     delete records[event.key.split('.').pop()];
   }
   if (rankings.open && event.key === recordKey(category.value)) refreshRankings();
 });
-const recordKey = (kind = mode) => 'sansu-nohara.time10.' + kind;
+const recordKey = (kind = recordKind()) => 'sansu-nohara.time10.' + kind;
 
 const options = byId('options');
 const scope = byId('scope');
 const category = byId('category');
 const rankings = byId('rankings');
+for (const input of levels) {
+  for (const button of modes) {
+    const label = 'レベル ' + input.value + ' ・ ' + button.textContent;
+    const kind = recordKind(button.dataset.mode, Number(input.value));
+    category.add(new Option(label, kind));
+    scope.add(new Option(label, kind));
+  }
+}
+scope.add(new Option('すべての種類', 'all'));
 function refreshRankings() {
   const kind = category.value;
   renderTimes(byId('history'), records[kind] ?? readRecords(kind));
@@ -265,7 +285,7 @@ function showRankings() {
 byId('settings').onclick = () => options.showModal();
 byId('closeSettings').onclick = () => options.close();
 byId('viewRankings').onclick = () => {
-  category.value = mode;
+  category.value = recordKind();
   showRankings();
   rankings.showModal();
 };
@@ -441,13 +461,13 @@ byId('paperPanel').onsubmit = event => {
 };
 byId('clearMenu').onclick = () => {
   adminPanel('clearPanel');
-  scope.value = mode;
+  scope.value = recordKind();
   scope.focus();
 };
 byId('closeRanking').onclick = () => rankings.close();
 byId('confirmClear').onclick = () => {
   if (!canEdit() || byId('clearPanel').hidden) return;
-  const kinds = scope.value === 'all' ? Array.from(modes, b => b.dataset.mode) : [scope.value];
+  const kinds = scope.value === 'all' ? Array.from(category.options, option => option.value) : [scope.value];
   let failed = false;
   for (const kind of kinds) {
     delete records[kind];
@@ -457,14 +477,14 @@ byId('confirmClear').onclick = () => {
       failed = true;
     }
   }
-  if (kinds.includes(mode) && !byId('game').hidden && !byId('race').hidden) showRace();
+  if (kinds.includes(recordKind()) && !byId('game').hidden && !byId('race').hidden) showRace();
   adminPanel('adminTools');
   notice.textContent = failed ? '端末の記録を消せませんでした。'
     : scope.selectedOptions[0].textContent + 'の記録を消しました。';
   byId('clearMenu').focus();
 };
 
-function readRecords(kind = mode) {
+function readRecords(kind = recordKind()) {
   try {
     const data = JSON.parse(localStorage.getItem(recordKey(kind)) || '[]');
     return Array.isArray(data) ? topTen(data) : [];
@@ -484,7 +504,7 @@ function showRace(ticks) {
   if (finished) byId('timeResult').textContent = formatTime(ticks);
   byId('go').textContent = finished ? 'もういちど！' : 'スタート！';
   byId('boardTitle').textContent = '🏆 ' + label + ' ・ 歴代 TOP 10';
-  let times = records[mode] ?? readRecords();
+  let times = records[recordKind()] ?? readRecords();
   let rank = -1;
   const prize = byId('paperPrize');
   prize.textContent = '';
@@ -511,7 +531,7 @@ function showRace(ticks) {
     }
     byId('go').focus({preventScroll:true});
   }
-  records[mode] = times;
+  records[recordKind()] = times;
   byId('raceInfo').textContent = info;
   renderTimes(byId('records'), times, rank);
 }
@@ -524,7 +544,7 @@ function renderTimes(list, times, rank = -1) {
 }
 
 byId('go').onclick = () => {
-  questions = round(mode, 10);
+  questions = round(mode, 10, level);
   score = 0;
   byId('race').hidden = true;
   byId('progress').hidden = false;
@@ -549,18 +569,20 @@ function choose(attack) {
   byId('modeTitle').textContent = timed ? 'タイムアタック' : '通常モード';
   byId('choose').hidden = false;
   byId('exercise').hidden = true;
-  modes[0].focus({preventScroll:true});
+  selectLevel();
+  document.querySelector('#levels input:checked').focus({preventScroll:true});
 }
 
 function start(selected) {
   mode = selected;
+  byId('modeTitle').textContent = (timed ? 'タイムアタック' : '通常モード') + ' ・ レベル ' + level;
   byId('choose').hidden = true;
   byId('exercise').hidden = false;
   byId('stars').hidden = timed;
   byId('race').hidden = true;
   byId('progress').hidden = false;
   if (timed) return showRace();
-  deck = questionDeck(mode);
+  deck = questionDeck(mode, level);
   nextBatch();
 }
 
@@ -643,7 +665,7 @@ byId('help').onclick = () => {
   const dots = (n, type='') => `<i class="${type}">${type === 'gone' ? '×' : ''}</i>`.repeat(n);
   const plus = q.op === '＋';
   byId('dots').innerHTML = '<div class="frame">' + dots(first) + dots(second, plus ? 'orange' : 'gone') +
-    '</div><div class="frame">' + dots(rest, plus ? 'orange' : '') + '</div>';
+    '</div>' + (rest ? '<div class="frame">' + dots(rest, plus ? 'orange' : '') + '</div>' : '');
   byId('tip').textContent = tip;
   const open = byId('visual').hidden;
   byId('visual').hidden = !open;

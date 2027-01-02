@@ -50,6 +50,12 @@
 <div id="game" hidden>
 <div id="toolbar"><button id="home">‹ メニュー</button><strong id="modeTitle"></strong></div>
 <section id="choose">
+<h2>レベルを えらぼう</h2>
+<div id="levels" role="radiogroup" aria-label="レベル">
+ <label><input type="radio" name="level" value="1"><span>レベル 1<small>3 ＋ 4　7 − 4</small></span></label>
+ <label><input type="radio" name="level" value="2" checked><span>レベル 2<small>8 ＋ 5　13 − 5</small></span></label>
+</div>
+<p id="levelInfo" role="status"></p>
 <h2>どれに する？</h2>
 <nav aria-label="もんだいの しゅるい">
 <button data-mode="plus">たしざん</button><button data-mode="minus">ひきざん</button><button data-mode="mix">まぜまぜ</button>
@@ -103,9 +109,7 @@
 <dialog id="rankings" aria-labelledby="rankTitle">
  <h2 id="rankTitle">🏆 歴代ランキング TOP 10</h2>
  <div id="rankingBody">
-  <select id="category" aria-label="もんだいの しゅるい">
-   <option value="plus">たしざん</option><option value="minus">ひきざん</option><option value="mix">まぜまぜ</option>
-  </select>
+  <select id="category" aria-label="レベルと もんだいの しゅるい"></select>
   <ol id="history" aria-live="polite"></ol>
   <button id="closeRanking">とじる</button>
  </div>
@@ -169,10 +173,7 @@
  </form>
  <div id="clearPanel" hidden>
   <label for="scope">消す記録を選んでください</label>
-  <select id="scope">
-   <option value="plus">たしざん</option><option value="minus">ひきざん</option>
-   <option value="mix">まぜまぜ</option><option value="all">すべての種類</option>
-  </select>
+  <select id="scope"></select>
   <p>消した記録は元に戻せません。<br>星・シール・台紙は残ります。</p>
   <button id="confirmClear">記録を消す</button>
 

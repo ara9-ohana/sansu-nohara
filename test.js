@@ -1,5 +1,16 @@
 const assert = require('node:assert/strict');
 const { pool, questionDeck, round, hint } = require('./math');
+const easy = pool('mix',1);
+assert.equal(easy.length,72);
+for (const q of easy) {
+  const {a,b,op,answer} = q;
+  assert.ok([a,b,answer].every(n=>n>=1 && n<=9));
+  assert.equal(answer,op==='＋' ? a+b : a-b);
+  assert.deepEqual(hint(q).slice(0,3),[op==='＋'?a:answer,b,0]);
+}
+assert.deepEqual(pool('mix'),pool('mix',2));
+console.log('レベル1の全72問とヒント、初期レベルを確認');
+
 for (const mode of ['plus','minus','mix']) {
   const all = pool(mode);
   assert.equal(new Set(all.map(q=>JSON.stringify(q))).size, mode === 'mix' ? 72 : 36);
@@ -23,13 +34,13 @@ for (const mode of ['plus','minus','mix']) {
     if (mode==='mix') assert.ok([2,3].includes(set.filter(q=>q.op==='＋').length));
   }
 }
-console.log('全72問とヒント、300セットの出題を確認');
+console.log('レベル2の全72問とヒント、300セットの出題を確認');
 
 
 assert.equal(new Set(pool('plus').map(q=>[q.a,q.b].sort().join('+'))).size,20);
-for (const mode of ['plus','minus','mix']) {
+for (const level of [1,2]) for (const mode of ['plus','minus','mix']) {
   for (let i=0;i<100;i++) {
-    const deck = questionDeck(mode);
+    const deck = questionDeck(mode, level);
     const seen = new Set();
     while (deck.remaining) {
       const expected = Math.min(5,deck.remaining);
@@ -39,19 +50,23 @@ for (const mode of ['plus','minus','mix']) {
         const adds = batch.filter(q=>q.op==='＋').length;
         assert.ok(Math.abs(2*adds - expected)<=1);
       }
-      for (const q of batch) seen.add(q.a+q.op+q.b);
+      for (const q of batch) {
+        assert.equal(Math.max(q.a,q.answer)<10,level===1);
+        seen.add(q.a+q.op+q.b);
+      }
       assert.equal(seen.size+deck.remaining,deck.total);
     }
     assert.equal(seen.size,mode==='mix'?72:36);
     assert.deepEqual(deck.take(5),[]);
   }
 }
-console.log('全問クリアまでの重複なし、最後の端数、まぜまぜの配分を300回確認');
+console.log('全問クリアまでの重複なし、最後の端数、まぜまぜの配分を両レベルで600回確認');
 
 const { formatTime, topTen } = require('./math');
-for (const mode of ['plus','minus','mix']) {
+for (const level of [1,2]) for (const mode of ['plus','minus','mix']) {
   for (let i=0;i<100;i++) {
-    const set = round(mode,10);
+    const set = round(mode,10,level);
+    assert.ok(set.every(q=>(Math.max(q.a,q.answer)<10)===(level===1)));
     assert.equal(set.length,10);
     assert.equal(new Set(set.map(q=>JSON.stringify(q))).size,10);
     assert.equal(set.filter(q=>q.op==='＋').length, {plus:10,minus:0,mix:5}[mode]);
@@ -62,7 +77,7 @@ assert.equal(formatTime(5999),'00:59.99');
 assert.equal(formatTime(6000),'01:00.00');
 assert.equal(formatTime(7543),'01:15.43');
 assert.deepEqual(topTen([10,1,4,3,5,2,6,9,7,8,11,2,-1,null,'1']),[1,2,2,3,4,5,6,7,8,9]);
-console.log('10問×300セット、1/100秒表示、歴代10件の並びを確認');
+console.log('両レベルで10問×600セット、1/100秒表示、歴代10件の並びを確認');
 
 const { tiers, migrateStars, available, drawSticker } = require('./math');
 assert.equal(new Set(tiers.flatMap(t=>t.items.map(item=>item[0]))).size,30);

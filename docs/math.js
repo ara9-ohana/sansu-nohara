@@ -1,7 +1,9 @@
-function pool(mode) {
+function pool(mode, level = 2) {
   const pairs = [];
-  for (let a = 2; a <= 9; a++) {
-    for (let b = 11 - a; b <= 9; b++) {
+  for (let a = 1; a <= 9; a++) {
+    for (let b = 1; b <= 9; b++) {
+      // 和が10の式は除き、引き算は各足し算の逆算にする。
+      if (level === 1 ? a + b >= 10 : a + b <= 10) continue;
       if (mode !== 'minus') pairs.push({ a, b, op: '＋', answer: a + b });
       if (mode !== 'plus') pairs.push({ a: a + b, b, op: '−', answer: a });
     }
@@ -9,9 +11,9 @@ function pool(mode) {
   return pairs;
 }
 
-function questionDeck(mode) {
-  const plus = mode === 'minus' ? [] : pool('plus');
-  const minus = mode === 'plus' ? [] : pool('minus');
+function questionDeck(mode, level = 2) {
+  const plus = mode === 'minus' ? [] : pool('plus', level);
+  const minus = mode === 'plus' ? [] : pool('minus', level);
   const draw = list => list.splice(Math.floor(Math.random() * list.length), 1)[0];
   return {
     total: plus.length + minus.length,
@@ -28,11 +30,13 @@ function questionDeck(mode) {
   };
 }
 
-function round(mode, size = 5) {
-  return questionDeck(mode).take(size);
+function round(mode, size = 5, level = 2) {
+  return questionDeck(mode, level).take(size);
 }
 
 function hint({ a, b, op }) {
+  if (op === '＋' && a + b < 10) return [a, b, 0, 'あおと オレンジの たまを あわせて かぞえよう！'];
+  if (op === '−' && a < 10) return [a - b, b, 0, '×の ない たまを かぞえよう！'];
   if (op === '＋') {
     const need = 10 - a;
     return [a, need, b - need, `${a} に ${need} を たして 10。あと ${b - need} を たそう！`];

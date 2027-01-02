@@ -1,5 +1,5 @@
 const prefix = 'sansu-nohara-';
-const version = prefix + 'ed6022024c99569b';
+const version = prefix + '3573c4a831ce1e53';
 const urls = ["./","index.html","style.css","app.js","math.js","paper-art.js","register.js","manifest.webmanifest","icons/192.png","icons/512.png"].map(file => new URL(file, self.registration.scope).href);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache =>
