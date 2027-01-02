@@ -1,6 +1,6 @@
 const byId = id => document.getElementById(id);
 const modes = document.querySelectorAll('[data-mode]');
-let mode = 'plus', questions, score, input, solved;
+let mode = 'plus', deck, questions, score, input, solved;
 
 const rewardKey = 'sansu-nohara.rewards.v1';
 let rewards;
@@ -552,7 +552,7 @@ function choose(attack) {
   modes[0].focus({preventScroll:true});
 }
 
-function start(selected = mode) {
+function start(selected) {
   mode = selected;
   byId('choose').hidden = true;
   byId('exercise').hidden = false;
@@ -560,14 +560,19 @@ function start(selected = mode) {
   byId('race').hidden = true;
   byId('progress').hidden = false;
   if (timed) return showRace();
-  questions = round(mode);
+  deck = questionDeck(mode);
+  nextBatch();
+}
+
+function nextBatch() {
+  questions = deck.take(5);
   score = 0;
   showQuestion();
 }
 
 function progress() {
   const number = score + (solved ? 0 : 1);
-  byId('count').textContent = score === questions.length ? '５もん クリア！' :
+  byId('count').textContent = score === questions.length ? score + 'もん クリア！' :
     number + ' もんめ / ' + questions.length;
 }
 
@@ -578,6 +583,11 @@ function showQuestion() {
   byId('play').hidden = score === questions.length;
   byId('finish').hidden = score !== questions.length;
   if (score === questions.length) {
+    byId('finishTitle').textContent = deck.remaining
+      ? score + 'もん できたね！'
+      : 'ぜんぶで ' + deck.total + 'もん クリア！';
+    byId('finishStars').textContent = 'ほしを ' + score + 'こ あつめたよ！';
+    byId('again').textContent = deck.remaining ? 'つづける →' : 'メニューへ →';
     byId('again').focus({preventScroll:true});
     return;
   }
@@ -646,7 +656,10 @@ for (const digit of '1234567890') {
   byId('pad').append(key);
 }
 modes.forEach(button => button.onclick = () => start(button.dataset.mode));
-byId('again').onclick = () => start();
+byId('again').onclick = () => {
+  if (deck.remaining) nextBatch();
+  else byId('home').click();
+};
 byId('erase').onclick = () => press('Backspace');
 byId('check').onclick = () => {
   if (!solved) return press('Enter');

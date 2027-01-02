@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { pool, round, hint } = require('./math');
+const { pool, questionDeck, round, hint } = require('./math');
 for (const mode of ['plus','minus','mix']) {
   const all = pool(mode);
   assert.equal(new Set(all.map(q=>JSON.stringify(q))).size, mode === 'mix' ? 72 : 36);
@@ -25,6 +25,28 @@ for (const mode of ['plus','minus','mix']) {
 }
 console.log('全72問とヒント、300セットの出題を確認');
 
+
+assert.equal(new Set(pool('plus').map(q=>[q.a,q.b].sort().join('+'))).size,20);
+for (const mode of ['plus','minus','mix']) {
+  for (let i=0;i<100;i++) {
+    const deck = questionDeck(mode);
+    const seen = new Set();
+    while (deck.remaining) {
+      const expected = Math.min(5,deck.remaining);
+      const batch = deck.take(5);
+      assert.equal(batch.length,expected);
+      if (mode==='mix') {
+        const adds = batch.filter(q=>q.op==='＋').length;
+        assert.ok(Math.abs(2*adds - expected)<=1);
+      }
+      for (const q of batch) seen.add(q.a+q.op+q.b);
+      assert.equal(seen.size+deck.remaining,deck.total);
+    }
+    assert.equal(seen.size,mode==='mix'?72:36);
+    assert.deepEqual(deck.take(5),[]);
+  }
+}
+console.log('全問クリアまでの重複なし、最後の端数、まぜまぜの配分を300回確認');
 
 const { formatTime, topTen } = require('./math');
 for (const mode of ['plus','minus','mix']) {

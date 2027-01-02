@@ -9,12 +9,27 @@ function pool(mode) {
   return pairs;
 }
 
+function questionDeck(mode) {
+  const plus = mode === 'minus' ? [] : pool('plus');
+  const minus = mode === 'plus' ? [] : pool('minus');
+  const draw = list => list.splice(Math.floor(Math.random() * list.length), 1)[0];
+  return {
+    total: plus.length + minus.length,
+    get remaining() { return plus.length + minus.length; },
+    take(size) {
+      const batch = [];
+      while (batch.length < size && this.remaining) {
+        // まぜまぜでは残りの多い方を優先し、5問ごとの内訳を2問と3問に保つ。
+        const add = plus.length === minus.length ? Math.random() < .5 : plus.length > minus.length;
+        batch.push(draw(add ? plus : minus));
+      }
+      return Array.from({length:batch.length}, () => draw(batch));
+    }
+  };
+}
+
 function round(mode, size = 5) {
-  const choose = (items, n) =>
-    Array.from({ length: n }, () => items.splice(Math.floor(Math.random() * items.length), 1)[0]);
-  if (mode !== 'mix') return choose(pool(mode), size);
-  const n = Math.floor(size / 2) + (size % 2 && Math.random() < .5 ? 1 : 0);
-  return choose([...choose(pool('plus'), n), ...choose(pool('minus'), size - n)], size);
+  return questionDeck(mode).take(size);
 }
 
 function hint({ a, b, op }) {
@@ -166,4 +181,4 @@ function drawSticker(state, random = Math.random) {
   return {tier, icon, name, count};
 }
 
-if (typeof module !== 'undefined') module.exports = { adminProblem, stickersToRemove, pool, round, hint, formatTime, topTen, tiers, migrateStars, available, drawSticker, setStarBalance, setStickerCount, papers, ownedPapers, setPapers, awardPaper };
+if (typeof module !== 'undefined') module.exports = { adminProblem, stickersToRemove, pool, questionDeck, round, hint, formatTime, topTen, tiers, migrateStars, available, drawSticker, setStarBalance, setStickerCount, papers, ownedPapers, setPapers, awardPaper };
