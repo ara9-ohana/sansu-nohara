@@ -548,14 +548,14 @@ function choose(attack) {
   byId('game').hidden = false;
   byId('modeTitle').textContent = timed ? 'タイムアタック' : '通常モード';
   byId('choose').hidden = false;
-  byId('restart').hidden = byId('exercise').hidden = true;
+  byId('exercise').hidden = true;
   modes[0].focus({preventScroll:true});
 }
 
 function start(selected = mode) {
   mode = selected;
   byId('choose').hidden = true;
-  byId('restart').hidden = byId('exercise').hidden = false;
+  byId('exercise').hidden = false;
   byId('stars').hidden = timed;
   byId('race').hidden = true;
   byId('progress').hidden = false;
@@ -578,7 +578,6 @@ function showQuestion() {
   byId('play').hidden = score === questions.length;
   byId('finish').hidden = score !== questions.length;
   if (score === questions.length) {
-    byId('restart').hidden = true;
     byId('again').focus({preventScroll:true});
     return;
   }
@@ -586,7 +585,6 @@ function showQuestion() {
   byId('question').textContent = `${a} ${op} ${b} ＝`;
   byId('visual').hidden = byId('correct').hidden = true;
   byId('check').textContent = 'こたえあわせ';
-  byId('restart').hidden = false;
   byId('help').setAttribute('aria-expanded', false);
   byId('keys').hidden = false;
   byId('help').hidden = timed;
@@ -648,7 +646,7 @@ for (const digit of '1234567890') {
   byId('pad').append(key);
 }
 modes.forEach(button => button.onclick = () => start(button.dataset.mode));
-byId('restart').onclick = byId('again').onclick = () => start();
+byId('again').onclick = () => start();
 byId('erase').onclick = () => press('Backspace');
 byId('check').onclick = () => {
   if (!solved) return press('Enter');
@@ -657,7 +655,7 @@ byId('check').onclick = () => {
 };
 document.addEventListener('keydown', event => {
   if (byId('game').hidden || byId('exercise').hidden || options.open || byId('machine').open || byId('play').hidden || byId('book').open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-  if (event.key === 'Enter' && input && !solved && ![byId('album'), byId('help'), byId('settings'), byId('home'), byId('restart')].includes(event.target)) event.preventDefault();
+  if (event.key === 'Enter' && input && !solved && ![byId('album'), byId('help'), byId('settings'), byId('home')].includes(event.target)) event.preventDefault();
   else if (!/^(Backspace|[0-9])$/.test(event.key)) return;
   press(event.key);
 });
